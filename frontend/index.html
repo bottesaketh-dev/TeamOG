@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>AEGIS-31 · Counter-Agentic Defense Grid · BFSI GCC 2031</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --ink-900:#0A0E1B; --ink-800:#0E1428; --ink-700:#131B33; --ink-600:#1A2440;
+  --line:#25314F; --line-soft:#1C2743;
+  --clear:#54E6B5; --unsure:#F5B841; --blatant:#FF5C72;
+  --aegis:#4FC3E8; --aegis-dim:#2C6E86;
+  --hitl:#C778DD; --hitl-dim:#6B3880;
+  --text:#E8ECF6; --muted:#8B96B4; --faint:#5D688A;
+  --r:10px; --mono:'JetBrains Mono',monospace; --sans:'Inter',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--ink-900);color:var(--text);font-family:var(--sans);font-size:13px;min-height:100vh;overflow-x:hidden}
+body{background:radial-gradient(1200px 600px at 15% -10%,rgba(79,195,232,.07),transparent 60%),radial-gradient(900px 500px at 100% 0%,rgba(255,92,114,.05),transparent 55%),var(--ink-900)}
+::selection{background:rgba(79,195,232,.3)}
+
+/* ── Layout ── */
+.app{display:grid;grid-template-rows:auto 1fr auto;min-height:100vh}
+.main-grid{display:grid;grid-template-columns:260px 1fr 300px;gap:12px;padding:0 12px 12px;height:calc(100vh - 110px)}
+.col{display:flex;flex-direction:column;gap:10px;overflow:hidden}
+
+/* ── Header ── */
+header{display:flex;align-items:center;gap:16px;padding:12px 16px;background:linear-gradient(180deg,var(--ink-700),var(--ink-800));border-bottom:1px solid var(--line);position:relative;overflow:hidden}
+header::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(79,195,232,.05),transparent);animation:sweep 6s linear infinite}
+@keyframes sweep{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+.brand{display:flex;align-items:center;gap:10px}
+.shield{font-size:24px;animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{filter:drop-shadow(0 0 4px rgba(79,195,232,.4))}50%{filter:drop-shadow(0 0 12px rgba(79,195,232,.8))}}
+.brand-text .title{font-size:15px;font-weight:700;color:#fff;letter-spacing:.5px}
+.brand-text .sub{font-size:10px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase}
+.header-stats{display:flex;gap:16px;margin-left:auto;align-items:center}
+.stat-chip{background:var(--ink-700);border:1px solid var(--line);border-radius:6px;padding:4px 10px;text-align:center}
+.stat-chip .val{font-size:16px;font-weight:700;font-family:var(--mono);color:var(--aegis)}
+.stat-chip .lbl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+.header-btns{display:flex;gap:8px}
+.btn{cursor:pointer;border:none;border-radius:6px;padding:6px 12px;font-size:11px;font-weight:600;font-family:var(--sans);letter-spacing:.5px;transition:all .2s;white-space:nowrap}
+.btn-tour{background:linear-gradient(135deg,#6B3880,var(--hitl));color:#fff}
+.btn-tour:hover{filter:brightness(1.2);transform:scale(1.03)}
+.btn-llm{background:var(--ink-700);border:1px solid var(--line);color:var(--muted)}
+.btn-llm.active{background:rgba(84,230,181,.1);border-color:var(--clear);color:var(--clear)}
+.btn-llm.inactive{background:rgba(255,92,114,.1);border-color:var(--blatant);color:var(--blatant)}
+#clock{font-family:var(--mono);font-size:11px;color:var(--muted);white-space:nowrap}
+
+/* ── Panel ── */
+.panel{background:var(--ink-800);border:1px solid var(--line);border-radius:var(--r);padding:12px;display:flex;flex-direction:column;gap:8px}
+.panel-header{font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;display:flex;align-items:center;gap:6px}
+.panel-header .dot{width:6px;height:6px;border-radius:50%;background:var(--aegis);animation:blink 1.5s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* ── Scenario Buttons ── */
+.scenario-btn{cursor:pointer;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--ink-700);transition:all .25s;text-align:left}
+.scenario-btn:hover{border-color:var(--aegis);background:rgba(79,195,232,.05);transform:translateX(3px)}
+.scenario-btn.active{border-color:var(--blatant);background:rgba(255,92,114,.08)}
+.scenario-btn .s-name{font-size:12px;font-weight:600;color:var(--text)}
+.scenario-btn .s-desc{font-size:10px;color:var(--muted);margin-top:3px;line-height:1.4}
+.toggle-row{display:flex;align-items:center;justify-content:space-between}
+.toggle-label{font-size:11px;color:var(--muted)}
+.toggle{position:relative;width:40px;height:20px;cursor:pointer}
+.toggle input{opacity:0;width:0;height:0}
+.slider{position:absolute;inset:0;background:#333;border-radius:10px;transition:.3s}
+.slider:before{content:"";position:absolute;height:14px;width:14px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.3s}
+input:checked+.slider{background:var(--clear)}
+input:checked+.slider:before{transform:translateX(20px)}
+
+/* ── Router Visualizer ── */
+.router-viz{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:8px 0}
+.state-box{border:1px solid var(--line);border-radius:8px;padding:10px 8px;text-align:center;transition:all .3s;cursor:default;position:relative;overflow:hidden}
+.state-box::before{content:"";position:absolute;inset:0;opacity:0;transition:opacity .3s}
+.state-box.active-clear{border-color:var(--clear);box-shadow:0 0 20px rgba(84,230,181,.2)}
+.state-box.active-clear::before{background:rgba(84,230,181,.05);opacity:1}
+.state-box.active-unsure{border-color:var(--unsure);box-shadow:0 0 20px rgba(245,184,65,.2)}
+.state-box.active-unsure::before{background:rgba(245,184,65,.05);opacity:1}
+.state-box.active-blatant{border-color:var(--blatant);box-shadow:0 0 20px rgba(255,92,114,.2)}
+.state-box.active-blatant::before{background:rgba(255,92,114,.05);opacity:1}
+.state-num{font-size:20px;font-weight:700;font-family:var(--mono)}
+.state-name{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;margin:2px 0}
+.state-range{font-size:9px;color:var(--muted);font-family:var(--mono)}
+.state-count{font-size:22px;font-weight:700;font-family:var(--mono);margin-top:4px}
+
+/* ── Score Bar ── */
+.score-bar-wrap{height:6px;background:var(--ink-700);border-radius:3px;overflow:hidden;margin-top:4px}
+.score-bar{height:100%;border-radius:3px;transition:width .5s,background .5s}
+
+/* ── Agent Pipeline ── */
+.agent-step{display:flex;align-items:flex-start;gap:10px;padding:8px;border-radius:8px;border:1px solid transparent;transition:all .3s}
+.agent-step.running{border-color:var(--aegis);background:rgba(79,195,232,.04);animation:agent-run .8s ease-in-out infinite}
+@keyframes agent-run{0%,100%{box-shadow:0 0 0 rgba(79,195,232,0)}50%{box-shadow:0 0 12px rgba(79,195,232,.15)}}
+.agent-step.done{border-color:var(--clear);background:rgba(84,230,181,.03)}
+.agent-step.idle{border-color:var(--line)}
+.agent-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;background:var(--ink-700)}
+.agent-info{flex:1;min-width:0}
+.agent-name{font-size:11px;font-weight:600;color:var(--text)}
+.agent-status{font-size:10px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.agent-badge{font-size:9px;font-weight:700;padding:2px 6px;border-radius:4px;flex-shrink:0;align-self:flex-start}
+.badge-idle{background:var(--ink-700);color:var(--faint)}
+.badge-running{background:rgba(79,195,232,.2);color:var(--aegis)}
+.badge-done{background:rgba(84,230,181,.15);color:var(--clear)}
+
+/* ── Metrics ── */
+.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.metric-card{background:var(--ink-700);border:1px solid var(--line);border-radius:8px;padding:10px}
+.metric-label{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+.metric-value{font-size:22px;font-weight:700;font-family:var(--mono);margin-top:2px;line-height:1}
+.metric-unit{font-size:9px;color:var(--muted)}
+
+/* ── HITL Queue ── */
+.hitl-item{border:1px solid var(--hitl-dim);border-radius:8px;padding:10px;background:rgba(199,120,221,.05);transition:all .3s}
+.hitl-item.approved{border-color:var(--clear);background:rgba(84,230,181,.05)}
+.hitl-item.rejected{border-color:var(--faint);opacity:.5}
+.hitl-header{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.hitl-patch-id{font-family:var(--mono);font-size:10px;color:var(--hitl);font-weight:600}
+.risk-badge{font-size:9px;font-weight:700;padding:2px 6px;border-radius:4px;text-transform:uppercase}
+.risk-LOW{background:rgba(84,230,181,.2);color:var(--clear)}
+.risk-MEDIUM{background:rgba(245,184,65,.2);color:var(--unsure)}
+.risk-HIGH{background:rgba(255,140,66,.2);color:#ff8c42}
+.risk-CRITICAL{background:rgba(255,92,114,.2);color:var(--blatant)}
+.hitl-rule{font-size:10px;color:var(--muted);margin:4px 0}
+.hitl-btns{display:flex;gap:6px;margin-top:8px}
+.btn-approve{background:rgba(84,230,181,.15);border:1px solid var(--clear);color:var(--clear);font-size:10px;font-weight:700;padding:4px 10px;border-radius:5px;cursor:pointer;transition:all .2s}
+.btn-approve:hover{background:rgba(84,230,181,.3)}
+.btn-reject{background:rgba(255,92,114,.1);border:1px solid var(--blatant);color:var(--blatant);font-size:10px;font-weight:700;padding:4px 10px;border-radius:5px;cursor:pointer;transition:all .2s}
+.btn-reject:hover{background:rgba(255,92,114,.25)}
+.btn-email{background:rgba(199,120,221,.1);border:1px solid var(--hitl-dim);color:var(--hitl);font-size:10px;padding:4px 8px;border-radius:5px;cursor:pointer;transition:all .2s}
+
+/* ── Terminal Logs ── */
+.logs-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 12px 12px;height:220px}
+.terminal{background:#080c18;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column}
+.term-header{padding:6px 12px;background:var(--ink-700);border-bottom:1px solid var(--line);font-size:10px;font-weight:600;display:flex;align-items:center;gap:6px;text-transform:uppercase;letter-spacing:1px}
+.term-body{flex:1;overflow-y:auto;padding:8px;font-family:var(--mono);font-size:11px;line-height:1.7}
+.term-body::-webkit-scrollbar{width:3px}
+.term-body::-webkit-scrollbar-thumb{background:var(--line)}
+.log-line{animation:fadeIn .3s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.log-INFO{color:#7090a0}
+.log-WARN{color:var(--unsure)}
+.log-ALERT{color:var(--blatant)}
+.log-SUCCESS{color:var(--clear)}
+.log-ERROR{color:#ff4060}
+.log-ts{color:var(--faint);margin-right:6px;font-size:10px}
+
+/* ── Email Modal ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:1000;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.modal{background:var(--ink-800);border:1px solid var(--hitl-dim);border-radius:12px;max-width:680px;width:90%;max-height:85vh;overflow-y:auto;animation:modalIn .25s ease}
+@keyframes modalIn{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
+.modal-head{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.modal-head h3{font-size:14px;font-weight:700;color:var(--hitl)}
+.modal-close{background:none;border:none;color:var(--muted);font-size:18px;cursor:pointer}
+.modal-body{padding:20px}
+.email-section{margin-bottom:16px}
+.email-section-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:6px}
+.email-meta{background:var(--ink-700);border-radius:6px;padding:10px;font-size:11px;font-family:var(--mono);line-height:1.8;color:var(--text)}
+.root-cause-block{background:rgba(255,92,114,.05);border:1px solid rgba(255,92,114,.3);border-left:3px solid var(--blatant);border-radius:6px;padding:12px;font-size:12px;line-height:1.6;color:var(--text)}
+.diff-table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:10px}
+.diff-table th{background:var(--ink-700);padding:4px 8px;text-align:left;color:var(--aegis)}
+.diff-row-changed{background:#2a2a10}
+.diff-row-added{background:#0a2a0a}
+.diff-val-old{color:#ff9f9f}
+.diff-val-new{color:#9fff9f}
+.modal-actions{display:flex;gap:10px;padding:16px 20px;border-top:1px solid var(--line)}
+
+/* ── Tour cursor ── */
+#tour-cursor{position:fixed;width:18px;height:18px;border-radius:50%;background:rgba(199,120,221,.8);box-shadow:0 0 0 3px rgba(199,120,221,.3);pointer-events:none;z-index:9999;transition:all .35s cubic-bezier(.4,0,.2,1);display:none}
+.tour-tip{position:fixed;background:linear-gradient(135deg,var(--ink-700),var(--ink-600));border:1px solid var(--hitl);border-radius:10px;padding:14px 18px;max-width:300px;z-index:9998;pointer-events:none;display:none;box-shadow:0 8px 32px rgba(0,0,0,.5)}
+.tour-tip .tour-step{font-size:9px;color:var(--hitl);font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
+.tour-tip .tour-title{font-size:13px;font-weight:700;color:#fff;margin-bottom:6px}
+.tour-tip .tour-body{font-size:11px;color:var(--muted);line-height:1.6}
+.tour-tip .tour-nav{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:10px;color:var(--faint)}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ── HEADER ── -->
+<header>
+  <div class="brand">
+    <span class="shield">🛡️</span>
+    <div class="brand-text">
+      <div class="title">AEGIS-31 · Counter-Agentic Defense Grid</div>
+      <div class="sub">BFSI GCC 2031 · Multi-Agent AI Security Mesh</div>
+    </div>
+  </div>
+  <div class="header-stats">
+    <div class="stat-chip"><div class="val" id="stat-blocked">0</div><div class="lbl">Attacks Blocked</div></div>
+    <div class="stat-chip"><div class="val" id="stat-capital">$0</div><div class="lbl">Capital Protected</div></div>
+    <div class="stat-chip"><div class="val" id="stat-latency">—</div><div class="lbl">Avg Latency (ms)</div></div>
+    <div class="stat-chip"><div class="val" id="stat-patches">0</div><div class="lbl">Patches Pending</div></div>
+  </div>
+  <div class="header-btns">
+    <button class="btn btn-llm active" id="llm-toggle-btn" onclick="toggleLLM()" title="Toggle LLM circuit breaker">🤖 LLM Online</button>
+    <button class="btn btn-tour" id="tour-btn" onclick="startTour()">🎬 Guided Tour</button>
+  </div>
+  <span id="clock"></span>
+</header>
+
+<!-- ── MAIN GRID ── -->
+<div class="main-grid">
+
+  <!-- LEFT: Scenarios + Router -->
+  <div class="col">
+    <div class="panel" id="panel-scenarios">
+      <div class="panel-header"><span class="dot"></span>Demo Scenarios</div>
+      <div id="scenario-list">
+        <div class="scenario-btn" id="sc-blatant_bot" onclick="runScenario('blatant_bot')">
+          <div class="s-name">🤖 Blatant High-Speed Bot</div>
+          <div class="s-desc">200 rpm, low fingerprint entropy → instant State 3 trap</div>
+        </div>
+        <div class="scenario-btn" id="sc-stealth_bot" onclick="runScenario('stealth_bot')">
+          <div class="s-name">🕵️ Stealth Micro-Transaction Bot</div>
+          <div class="s-desc">1 req/min × $9,990 → rolling-window anomaly detected</div>
+        </div>
+        <div class="scenario-btn" id="sc-false_positive_human" onclick="runScenario('false_positive_human')">
+          <div class="s-name">👤 False Positive — Human on VPN</div>
+          <div class="s-desc">VPN + auto-fill → State 2 → WebAuthn clears silently</div>
+        </div>
+        <div class="scenario-btn" id="sc-shapeshifter" onclick="runScenario('shapeshifter')">
+          <div class="s-name">🦎 Shapeshifter Bot</div>
+          <div class="s-desc">Mid-attack strategy switch → session stays permanently trapped</div>
+        </div>
+        <div class="scenario-btn" id="sc-engine_failure" onclick="runScenario('engine_failure')">
+          <div class="s-name">⚡ LLM Engine Failure</div>
+          <div class="s-desc">Circuit breaker fires → deterministic fallback rules engage</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" style="flex:1">
+      <div class="panel-header"><span class="dot"></span>Three-State Router</div>
+      <div class="router-viz">
+        <div class="state-box" id="state-clear" style="border-color:rgba(84,230,181,.3)">
+          <div class="state-num" style="color:var(--clear)">1</div>
+          <div class="state-name" style="color:var(--clear)">Clear</div>
+          <div class="state-range">&lt; 0.30</div>
+          <div class="state-count" id="cnt-clear">0</div>
+        </div>
+        <div class="state-box" id="state-unsure" style="border-color:rgba(245,184,65,.3)">
+          <div class="state-num" style="color:var(--unsure)">2</div>
+          <div class="state-name" style="color:var(--unsure)">Unsure</div>
+          <div class="state-range">0.30–0.75</div>
+          <div class="state-count" id="cnt-unsure">0</div>
+        </div>
+        <div class="state-box" id="state-blatant" style="border-color:rgba(255,92,114,.3)">
+          <div class="state-num" style="color:var(--blatant)">3</div>
+          <div class="state-name" style="color:var(--blatant)">Blatant</div>
+          <div class="state-range">&gt; 0.75</div>
+          <div class="state-count" id="cnt-blatant">0</div>
+        </div>
+      </div>
+
+      <div style="margin-top:4px">
+        <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-bottom:4px">
+          <span>Threat Score</span><span id="score-val">—</span>
+        </div>
+        <div class="score-bar-wrap"><div class="score-bar" id="score-bar" style="width:0%;background:var(--clear)"></div></div>
+      </div>
+
+      <div style="margin-top:8px;font-size:10px;color:var(--muted)">Breakdown</div>
+      <div id="breakdown" style="display:grid;grid-template-columns:1fr 1fr;gap:3px;font-size:9px;font-family:var(--mono)">
+        <span style="color:var(--faint)">velocity</span><span id="bd-velocity" style="color:var(--text)">—</span>
+        <span style="color:var(--faint)">amount</span><span id="bd-amount" style="color:var(--text)">—</span>
+        <span style="color:var(--faint)">fingerprint</span><span id="bd-fingerprint" style="color:var(--text)">—</span>
+        <span style="color:var(--faint)">vpn</span><span id="bd-vpn" style="color:var(--text)">—</span>
+        <span style="color:var(--faint)">payload</span><span id="bd-payload" style="color:var(--text)">—</span>
+        <span style="color:var(--faint)">session</span><span id="bd-session" style="color:var(--text)">—</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- CENTER: Agent Pipeline + Result -->
+  <div class="col">
+    <div class="panel" id="panel-pipeline" style="flex:1">
+      <div class="panel-header"><span class="dot"></span>Multi-Agent Pipeline</div>
+
+      <div class="agent-step idle" id="ag1" style="margin-top:4px">
+        <div class="agent-icon">🍯</div>
+        <div class="agent-info">
+          <div class="agent-name">Agent 1 — Honeypot Decoy</div>
+          <div class="agent-status" id="ag1-status">Waiting for State 3 traffic...</div>
+        </div>
+        <div class="agent-badge badge-idle" id="ag1-badge">IDLE</div>
+      </div>
+
+      <div style="width:2px;height:16px;background:var(--line);margin:0 auto"></div>
+
+      <div class="agent-step idle" id="ag2">
+        <div class="agent-icon">🔬</div>
+        <div class="agent-info">
+          <div class="agent-name">Agent 2 — Adversarial Reverser</div>
+          <div class="agent-status" id="ag2-status">Waiting for honeypot data...</div>
+        </div>
+        <div class="agent-badge badge-idle" id="ag2-badge">IDLE</div>
+      </div>
+
+      <div style="width:2px;height:16px;background:var(--line);margin:0 auto"></div>
+
+      <div class="agent-step idle" id="ag3">
+        <div class="agent-icon">🔧</div>
+        <div class="agent-info">
+          <div class="agent-name">Agent 3 — Protocol Compiler</div>
+          <div class="agent-status" id="ag3-status">Waiting for exploit analysis...</div>
+        </div>
+        <div class="agent-badge badge-idle" id="ag3-badge">IDLE</div>
+      </div>
+
+      <div style="width:2px;height:16px;background:var(--line);margin:0 auto"></div>
+
+      <div class="agent-step idle" id="ag-hitl">
+        <div class="agent-icon">📧</div>
+        <div class="agent-info">
+          <div class="agent-name">HITL — Human Approval Gate</div>
+          <div class="agent-status" id="ag-hitl-status">No patch pending...</div>
+        </div>
+        <div class="agent-badge badge-idle" id="ag-hitl-badge">GATE</div>
+      </div>
+
+      <!-- Result card -->
+      <div id="result-card" style="display:none;background:var(--ink-700);border-radius:8px;padding:12px;margin-top:8px">
+        <div style="font-size:10px;font-weight:700;color:var(--aegis);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">Pipeline Result</div>
+        <div id="result-body" style="font-size:11px;color:var(--muted);line-height:1.8"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: Metrics + HITL Queue -->
+  <div class="col">
+    <div class="panel">
+      <div class="panel-header"><span class="dot"></span>Live Metrics</div>
+      <div class="metric-grid">
+        <div class="metric-card">
+          <div class="metric-label">Mitigation Latency</div>
+          <div class="metric-value" id="m-latency" style="color:var(--aegis)">—</div>
+          <div class="metric-unit">milliseconds</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Threat Confidence</div>
+          <div class="metric-value" id="m-confidence" style="color:var(--blatant)">—</div>
+          <div class="metric-unit">%</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Capital Protected</div>
+          <div class="metric-value" id="m-capital" style="color:var(--clear)">$0</div>
+          <div class="metric-unit">this session</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Policy Version</div>
+          <div class="metric-value" id="m-policy" style="color:var(--hitl);font-size:12px">—</div>
+          <div class="metric-unit">live</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" style="flex:1;overflow-y:auto" id="panel-hitl">
+      <div class="panel-header"><span class="dot" style="background:var(--hitl)"></span>HITL Approval Queue</div>
+      <div id="hitl-queue-empty" style="color:var(--faint);font-size:11px;text-align:center;padding:20px 0">
+        No patches pending.<br/>Run a scenario to generate a patch.
+      </div>
+      <div id="hitl-queue"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── LOGS ── -->
+<div class="logs-row">
+  <div class="terminal">
+    <div class="term-header" style="color:var(--blatant)">🤖 Attacker Logic</div>
+    <div class="term-body" id="log-attacker"></div>
+  </div>
+  <div class="terminal">
+    <div class="term-header" style="color:var(--aegis)">🛡️ Defender Logic</div>
+    <div class="term-body" id="log-defender"></div>
+  </div>
+</div>
+
+</div><!-- /app -->
+
+<!-- ── Email Modal ── -->
+<div class="modal-overlay" id="email-modal" style="display:none" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>📧 HITL Email Preview</h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-actions" id="modal-actions"></div>
+  </div>
+</div>
+
+<!-- ── Tour Cursor ── -->
+<div id="tour-cursor"></div>
+<div class="tour-tip" id="tour-tip">
+  <div class="tour-step" id="tour-step-label"></div>
+  <div class="tour-title" id="tour-title"></div>
+  <div class="tour-body" id="tour-body"></div>
+  <div class="tour-nav">
+    <span id="tour-progress"></span>
+    <button onclick="endTour()" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:10px">Skip Tour</button>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+//  AEGIS-31 Dashboard — Vanilla JS
+// ═══════════════════════════════════════════════════════════════
+
+const API = 'http://localhost:8000';
+let ws = null;
+let llmOnline = true;
+let totalBlocked = 0, totalCapital = 0, latencies = [];
+
+// ── Clock ────────────────────────────────────────────────────
+setInterval(() => {
+  document.getElementById('clock').textContent =
+    new Date().toISOString().replace('T',' ').slice(0,19) + ' UTC';
+}, 1000);
+
+// ── WebSocket ────────────────────────────────────────────────
+function connectWS() {
+  ws = new WebSocket(`ws://localhost:8000/ws/logs`);
+  ws.onmessage = e => {
+    const entry = JSON.parse(e.data);
+    appendLog(entry);
+  };
+  ws.onclose = () => setTimeout(connectWS, 2000);
+}
+connectWS();
+
+function appendLog(entry) {
+  const ts = new Date(entry.timestamp * 1000).toISOString().slice(11,19);
+  const line = document.createElement('div');
+  line.className = `log-line log-${entry.level}`;
+  line.innerHTML = `<span class="log-ts">${ts}</span>${escapeHtml(entry.message)}`;
+
+  const target = (entry.source === 'ATTACKER')
+    ? document.getElementById('log-attacker')
+    : document.getElementById('log-defender');
+  target.appendChild(line);
+  target.scrollTop = target.scrollHeight;
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ── Scenario runner ─────────────────────────────────────────
+let running = false;
+
+async function runScenario(id) {
+  if (running) return;
+  running = true;
+
+  // Highlight button
+  document.querySelectorAll('.scenario-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(`sc-${id}`)?.classList.add('active');
+
+  // Reset agent states
+  resetAgents();
+
+  try {
+    const res = await fetch(`${API}/api/run-scenario/${id}`, { method: 'POST' });
+    if (!res.ok) throw new Error(await res.text());
+    const data = await res.json();
+    handleResults(data.results, id);
+  } catch(err) {
+    appendLog({ timestamp: Date.now()/1000, source:'SYSTEM', level:'ERROR',
+      message: `⛔ API Error: ${err.message}. Is the server running? Run: python -m aegis31.main` });
+  }
+  running = false;
+}
+
+function handleResults(results, scenarioId) {
+  results.forEach((result, i) => {
+    setTimeout(() => processResult(result, scenarioId), i * 400);
+  });
+}
+
+function processResult(result, scenarioId) {
+  const router = result.router || {};
+  const state = router.state || 'CLEAR';
+  const score = router.threat_score || 0;
+
+  // Update router visualization
+  updateRouter(state, score, router.score_breakdown || {});
+
+  // Update state counters
+  const key = state.toLowerCase();
+  const cnt = document.getElementById(`cnt-${key}`);
+  if (cnt) cnt.textContent = parseInt(cnt.textContent || 0) + 1;
+
+  // Track stats
+  if (state === 'BLATANT') totalBlocked++;
+  if (result.capital_protected) totalCapital += result.capital_protected;
+  if (result.total_latency_ms) latencies.push(result.total_latency_ms);
+  updateHeaderStats();
+
+  // Animate agents if blatant
+  if (state === 'BLATANT' || (state === 'UNSURE' && !result.honeypot)) {
+    if (result.honeypot) animateAgents(result);
+  }
+  if (result.honeypot) animateAgents(result);
+
+  // Update metrics
+  updateMetrics(result);
+
+  // Update HITL queue
+  refreshQueue();
+
+  // Show result card
+  showResultCard(result);
+}
+
+function updateRouter(state, score, breakdown) {
+  ['clear','unsure','blatant'].forEach(s => {
+    const el = document.getElementById(`state-${s}`);
+    el.className = 'state-box' + (s === state.toLowerCase() ? ` active-${s}` : '');
+  });
+
+  document.getElementById('score-val').textContent = score.toFixed(4);
+  const bar = document.getElementById('score-bar');
+  bar.style.width = (score * 100) + '%';
+  bar.style.background = score < 0.30 ? 'var(--clear)' : score < 0.75 ? 'var(--unsure)' : 'var(--blatant)';
+
+  const bd = breakdown;
+  ['velocity','amount','fingerprint','vpn','payload','session'].forEach(k => {
+    const el = document.getElementById(`bd-${k}`);
+    if (el && bd[k] !== undefined) el.textContent = bd[k].toFixed(4);
+  });
+}
+
+function animateAgents(result) {
+  const steps = ['ag1','ag2','ag3','ag-hitl'];
+  steps.forEach((id, i) => {
+    setTimeout(() => setAgent(id, 'running'), i * 600);
+    setTimeout(() => setAgent(id, 'done'), i * 600 + 500);
+  });
+
+  // Update statuses
+  setTimeout(() => {
+    const hp = result.honeypot;
+    if (hp) document.getElementById('ag1-status').textContent =
+      `Trap engaged → Ledger ${hp.ledger_id} (${hp.agent_latency_ms?.toFixed(1)}ms)`;
+  }, 500);
+
+  setTimeout(() => {
+    const rv = result.reverse_engineer;
+    if (rv) document.getElementById('ag2-status').textContent =
+      `${rv.exploit_type?.replace(/_/g,' ')} — ${(rv.confidence_score*100).toFixed(1)}% confidence (${rv.agent_latency_ms?.toFixed(1)}ms)`;
+  }, 1100);
+
+  setTimeout(() => {
+    const p = result.policy_patch;
+    if (p) document.getElementById('ag3-status').textContent =
+      `Patch ${p.patch_id} | Risk: ${p.risk_level} (${p.agent_latency_ms?.toFixed(1)}ms)`;
+  }, 1700);
+
+  setTimeout(() => {
+    const h = result.hitl_email;
+    if (h) {
+      document.getElementById('ag-hitl-status').textContent =
+        `Awaiting: ${config.HITL_COMPLIANCE_NAME || 'Compliance Officer'}`;
+      document.getElementById('ag-hitl-badge').textContent = 'PENDING';
+      document.getElementById('ag-hitl-badge').className = 'agent-badge badge-running';
+    }
+  }, 2300);
+}
+
+function setAgent(id, state) {
+  const el = document.getElementById(id);
+  const badge = document.getElementById(`${id}-badge`);
+  el.className = `agent-step ${state}`;
+  if (badge) {
+    badge.className = `agent-badge badge-${state}`;
+    badge.textContent = state.toUpperCase();
+  }
+}
+
+function resetAgents() {
+  ['ag1','ag2','ag3','ag-hitl'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.className = 'agent-step idle';
+    const badge = document.getElementById(`${id}-badge`);
+    if (badge) { badge.className = 'agent-badge badge-idle'; badge.textContent = 'IDLE'; }
+  });
+  document.getElementById('ag1-status').textContent = 'Waiting for State 3 traffic...';
+  document.getElementById('ag2-status').textContent = 'Waiting for honeypot data...';
+  document.getElementById('ag3-status').textContent = 'Waiting for exploit analysis...';
+  document.getElementById('ag-hitl-status').textContent = 'No patch pending...';
+  document.getElementById('result-card').style.display = 'none';
+}
+
+function updateMetrics(result) {
+  if (result.total_latency_ms !== undefined)
+    document.getElementById('m-latency').textContent = result.total_latency_ms.toFixed(1);
+  const rv = result.reverse_engineer;
+  if (rv) document.getElementById('m-confidence').textContent =
+    (rv.confidence_score * 100).toFixed(1);
+  if (result.capital_protected)
+    document.getElementById('m-capital').textContent = '$' + result.capital_protected.toLocaleString();
+  fetchPolicyVersion();
+}
+
+function updateHeaderStats() {
+  document.getElementById('stat-blocked').textContent = totalBlocked;
+  document.getElementById('stat-capital').textContent =
+    totalCapital > 1e6 ? '$' + (totalCapital/1e6).toFixed(1)+'M' : '$'+totalCapital.toLocaleString();
+  if (latencies.length)
+    document.getElementById('stat-latency').textContent =
+      (latencies.reduce((a,b)=>a+b,0)/latencies.length).toFixed(0);
+}
+
+async function fetchPolicyVersion() {
+  try {
+    const r = await fetch(`${API}/api/policy`);
+    const p = await r.json();
+    document.getElementById('m-policy').textContent = p.version || '—';
+  } catch {}
+}
+
+function showResultCard(result) {
+  const card = document.getElementById('result-card');
+  const body = document.getElementById('result-body');
+  card.style.display = 'block';
+  const state = result.router?.state || '?';
+  const color = { CLEAR: 'var(--clear)', UNSURE: 'var(--unsure)', BLATANT: 'var(--blatant)' }[state] || 'var(--muted)';
+  body.innerHTML = `
+    <div><span style="color:${color};font-weight:700">${state}</span> — Score: ${result.router?.threat_score?.toFixed(4) || '?'}</div>
+    ${result.circuit_breaker_active ? '<div style="color:var(--unsure)">⚡ Circuit breaker active</div>' : ''}
+    <div style="color:var(--muted)">${result.summary || ''}</div>
+    ${result.policy_patch ? `<div style="color:var(--hitl)">📋 Patch <b>${result.policy_patch.patch_id}</b> queued — AWAITING HUMAN APPROVAL</div>` : ''}
+  `;
+}
+
+// ── HITL Queue ───────────────────────────────────────────────
+let queueData = {};
+
+async function refreshQueue() {
+  try {
+    const r = await fetch(`${API}/api/queue`);
+    const items = await r.json();
+    document.getElementById('stat-patches').textContent = items.filter(i=>i.status==='PENDING').length;
+    renderQueue(items);
+  } catch {}
+}
+
+function renderQueue(items) {
+  const empty = document.getElementById('hitl-queue-empty');
+  const queue = document.getElementById('hitl-queue');
+  if (!items.length) { empty.style.display = 'block'; queue.innerHTML = ''; return; }
+  empty.style.display = 'none';
+  queue.innerHTML = items.map(item => `
+    <div class="hitl-item ${item.status?.toLowerCase()}" id="qi-${item.patch_id}" style="margin-bottom:8px">
+      <div class="hitl-header">
+        <div class="hitl-patch-id">${item.patch_id}</div>
+        <div class="risk-badge risk-${item.risk_level}">${item.risk_level}</div>
+      </div>
+      <div class="hitl-rule">
+        <b style="color:var(--muted)">${item.exploit_type?.replace(/_/g,' ')}</b><br/>
+        Rule: ${item.affected_rule} · Confidence: ${(item.confidence*100).toFixed(0)}%
+      </div>
+      ${item.status === 'PENDING' ? `
+      <div class="hitl-btns">
+        <button class="btn-approve" onclick="approvePatch('${item.patch_id}')">✅ Approve</button>
+        <button class="btn-reject" onclick="rejectPatch('${item.patch_id}')">❌ Reject</button>
+        <button class="btn-email" onclick="showEmail('${item.patch_id}')">📧 Preview</button>
+      </div>` : `<div style="font-size:10px;color:var(--faint);margin-top:6px">${item.status}</div>`}
+    </div>
+  `).join('');
+}
+
+async function approvePatch(patchId) {
+  await fetch(`${API}/api/approve/${patchId}`, { method:'POST' });
+  appendLog({ timestamp: Date.now()/1000, source:'HITL', level:'SUCCESS',
+    message: `✅ Patch ${patchId} APPROVED — Policy updated` });
+  refreshQueue(); fetchPolicyVersion();
+}
+
+async function rejectPatch(patchId) {
+  await fetch(`${API}/api/reject/${patchId}`, { method:'POST' });
+  appendLog({ timestamp: Date.now()/1000, source:'HITL', level:'WARN',
+    message: `❌ Patch ${patchId} REJECTED — Policy unchanged` });
+  refreshQueue();
+}
+
+// ── Email Modal ──────────────────────────────────────────────
+let modalPatchId = null;
+
+async function showEmail(patchId) {
+  modalPatchId = patchId;
+  try {
+    const r = await fetch(`${API}/api/queue`);
+    const items = await r.json();
+    const item = items.find(i => i.patch_id === patchId);
+    if (!item) return;
+
+    const body = document.getElementById('modal-body');
+    body.innerHTML = `
+      <div class="email-section">
+        <div class="email-section-label">Email Metadata</div>
+        <div class="email-meta">
+          To: Priya Nair, Head of Fraud Controls &lt;priya.nair@bankgcc.com&gt;<br/>
+          From: aegis31-alerts@bankgcc.com<br/>
+          Subject: [AEGIS-31 ALERT] ${item.risk_level} — Policy Patch Pending: ${item.exploit_type?.replace(/_/g,' ')} (${patchId})<br/>
+          Patch ID: ${patchId}
+        </div>
+      </div>
+      <div class="email-section">
+        <div class="email-section-label">⚠️ Root Cause — Why This Rule Failed</div>
+        <div class="root-cause-block">
+          Attack type <b>${item.exploit_type?.replace(/_/g,' ')}</b> exploited rule <b>${item.affected_rule}</b>.<br/>
+          Threat confidence: <b>${(item.confidence*100).toFixed(1)}%</b> · Risk level: <b>${item.risk_level}</b><br/><br/>
+          The existing rule evaluated each transaction in isolation without aggregate session-level tracking,
+          allowing the attacker to remain below individual thresholds while accumulating significant exposure
+          across the rolling window.
+        </div>
+      </div>
+      <div class="email-section">
+        <div class="email-section-label">📋 JSON Policy Diff</div>
+        <div style="background:#080c18;border-radius:6px;padding:10px;font-family:var(--mono);font-size:10px;color:var(--muted)">
+          <span style="color:#ff9f9f">- "max_rpm": 120</span><br/>
+          <span style="color:#9fff9f">+ "max_rpm": 30</span><br/>
+          <span style="color:#9fff9f">+ "window_seconds": 60</span><br/>
+          <span style="color:#ffd700">~ "action": "log_only" → "block_and_flag"</span>
+        </div>
+      </div>
+      <div class="email-section">
+        <div class="email-section-label">Decision Required</div>
+        <div style="color:var(--muted);font-size:11px">
+          ⚠️ This patch will <strong style="color:var(--text)">NOT</strong> be applied until you explicitly approve it.
+          Only a named compliance officer can authorise deployment.
+        </div>
+      </div>
+    `;
+
+    document.getElementById('modal-actions').innerHTML = `
+      <button class="btn-approve" style="flex:1;padding:10px" onclick="approvePatch('${patchId}');closeModal()">✅ APPROVE & DEPLOY PATCH</button>
+      <button class="btn-reject" style="flex:1;padding:10px" onclick="rejectPatch('${patchId}');closeModal()">❌ REJECT</button>
+    `;
+
+    document.getElementById('email-modal').style.display = 'flex';
+  } catch(e) { console.error(e); }
+}
+
+function closeModal() {
+  document.getElementById('email-modal').style.display = 'none';
+}
+
+// ── LLM Toggle ───────────────────────────────────────────────
+async function toggleLLM() {
+  const res = await fetch(`${API}/api/toggle-llm`, { method:'POST' });
+  const data = await res.json();
+  llmOnline = data.llm_available;
+  const btn = document.getElementById('llm-toggle-btn');
+  if (llmOnline) { btn.textContent = '🤖 LLM Online'; btn.className = 'btn btn-llm active'; }
+  else { btn.textContent = '⚡ LLM Offline'; btn.className = 'btn btn-llm inactive'; }
+}
+
+// ── Guided Tour ──────────────────────────────────────────────
+const TOUR_STEPS = [
+  {
+    el: '#panel-scenarios', x: 'right', y: 'bottom',
+    title: '5 Pre-Built Attack Scenarios',
+    body: 'Each button fires a real HTTP request through the full Python backend. The scenarios cover every attack type in your system design — from obvious bots to stealthy micro-transaction meshes.',
+    action: null,
+  },
+  {
+    el: '#sc-blatant_bot', x: 'right', y: 'center',
+    title: 'Running: Blatant High-Speed Bot',
+    body: '200 req/min with 0.8-bit fingerprint entropy — the router scores this 0.87 and immediately routes it to State 3 (BLATANT). Watch the threat score bar turn red.',
+    action: () => runScenario('blatant_bot'),
+  },
+  {
+    el: '#state-blatant', x: 'right', y: 'top',
+    title: 'State 3 — Decoy Sandbox Engaged',
+    body: 'The attacker is trapped in a synthetic ledger. They see real-looking fake balances, routing codes, and compliance tokens — completely isolated from the production bank DB.',
+    action: null,
+  },
+  {
+    el: '#ag1', x: 'right', y: 'center',
+    title: 'Agent 1: Honeypot Decoy',
+    body: 'Generates a dynamic synthetic bank ledger matching whatever schema the attacker queries. The bot gets believable responses — account numbers, SWIFT codes, AML clearances — all fabricated.',
+    action: null,
+  },
+  {
+    el: '#ag2', x: 'right', y: 'center',
+    title: 'Agent 2: Adversarial Reverse-Engineer',
+    body: 'Sends the attacker\'s payload + full session history to GPT-4o-mini. The LLM outputs structured JSON: exploit type, target vulnerability, attacker goal, affected policy rule, and root cause.',
+    action: null,
+  },
+  {
+    el: '#ag3', x: 'right', y: 'center',
+    title: 'Agent 3: Protocol Compiler',
+    body: 'Takes the exploit analysis and the current policy JSON, then generates a precise policy patch — showing BEFORE vs AFTER values. This patch is NEVER auto-applied.',
+    action: null,
+  },
+  {
+    el: '#panel-hitl', x: 'left', y: 'top',
+    title: 'HITL — Human-in-the-Loop Approval Gate',
+    body: 'Agent 3 queues the patch here and sends a rich HTML email to Priya Nair, Head of Fraud Controls. The email shows the root cause, the exact rule that failed, and a JSON diff. She must Approve or Reject.',
+    action: null,
+  },
+  {
+    el: '#hitl-queue', x: 'left', y: 'center',
+    title: 'Click "Preview" to See the Email',
+    body: 'The email highlights exactly which rule let the attack through and why. Only after explicit human approval does the policy version increment. This is AI speed with human accountability.',
+    action: () => {
+      const items = document.querySelectorAll('.hitl-item');
+      if (items.length) {
+        const btn = items[0].querySelector('.btn-email');
+        if (btn) btn.click();
+      }
+    },
+  },
+];
+
+let tourStep = 0, tourActive = false;
+
+function startTour() {
+  tourActive = true; tourStep = 0;
+  document.getElementById('tour-cursor').style.display = 'block';
+  document.getElementById('tour-tip').style.display = 'block';
+  showTourStep();
+}
+
+function showTourStep() {
+  if (tourStep >= TOUR_STEPS.length) { endTour(); return; }
+  const step = TOUR_STEPS[tourStep];
+  const el = document.querySelector(step.el);
+
+  document.getElementById('tour-step-label').textContent = `Step ${tourStep+1} of ${TOUR_STEPS.length}`;
+  document.getElementById('tour-title').textContent = step.title;
+  document.getElementById('tour-body').textContent = step.body;
+  document.getElementById('tour-progress').textContent = `${tourStep+1} / ${TOUR_STEPS.length}`;
+
+  if (el) {
+    const rect = el.getBoundingClientRect();
+    const cx = rect.left + rect.width/2;
+    const cy = rect.top + rect.height/2;
+    moveCursor(cx, cy);
+
+    const tip = document.getElementById('tour-tip');
+    let tx = step.x === 'left' ? rect.left - 320 : rect.right + 16;
+    let ty = step.y === 'top' ? rect.top : step.y === 'bottom' ? rect.bottom - 150 : cy - 80;
+    tx = Math.max(8, Math.min(tx, window.innerWidth - 320));
+    ty = Math.max(8, Math.min(ty, window.innerHeight - 200));
+    tip.style.left = tx + 'px';
+    tip.style.top = ty + 'px';
+
+    // Pulse the element
+    el.style.transition = 'box-shadow .3s';
+    el.style.boxShadow = '0 0 0 3px rgba(199,120,221,.6)';
+    setTimeout(() => { if(el) el.style.boxShadow = ''; }, 1800);
+  }
+
+  // Run the action for this step
+  if (step.action) {
+    setTimeout(step.action, 800);
+  }
+
+  // Auto-advance after 4s
+  setTimeout(() => {
+    if (tourActive && TOUR_STEPS[tourStep] === step) nextTourStep();
+  }, 4500);
+}
+
+function moveCursor(x, y) {
+  const c = document.getElementById('tour-cursor');
+  c.style.left = (x-9) + 'px';
+  c.style.top = (y-9) + 'px';
+}
+
+function nextTourStep() {
+  if (!tourActive) return;
+  tourStep++;
+  showTourStep();
+}
+
+function endTour() {
+  tourActive = false;
+  document.getElementById('tour-cursor').style.display = 'none';
+  document.getElementById('tour-tip').style.display = 'none';
+  closeModal();
+}
+
+// Allow clicking tour tip to advance
+document.getElementById('tour-tip').addEventListener('click', nextTourStep);
+
+// ── Initialization ──────────────────────────────────────────
+async function initApp() {
+  try {
+    // Reset policy to baseline on fresh load
+    await fetch(`${API}/api/reset-policy`, { method: 'POST' });
+  } catch(e) {}
+  fetchPolicyVersion();
+  refreshQueue();
+  setInterval(refreshQueue, 3000);
+}
+initApp();
+
+// Initial greeting log
+appendLog({ timestamp: Date.now()/1000, source:'SYSTEM', level:'INFO',
+  message: '🛡️ AEGIS-31 dashboard loaded. Connecting to backend at ' + API + '...' });
+appendLog({ timestamp: Date.now()/1000, source:'DEFENDER', level:'INFO',
+  message: '⚡ Click a scenario on the left or press "Guided Tour" to begin the demo.' });
+</script>
+</body>
+</html>

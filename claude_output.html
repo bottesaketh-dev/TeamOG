@@ -1,0 +1,1994 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AEGIS-31 · Counter-Agentic Defense Grid · BFSI GCC 2031</title>
+    <style>
+        :root {
+            /* Ink base — deep navy, not pure black, to avoid the black+acid-green cliché */
+            --ink-900: #0A0E1B;
+            --ink-800: #0E1428;
+            --ink-700: #131B33;
+            --ink-600: #1A2440;
+            --line: #25314F;
+            --line-soft: #1C2743;
+
+            /* Traffic-light state language = the product's identity */
+            --clear: #54E6B5;
+            /* State 1 — cleared, mint */
+            --unsure: #F5B841;
+            /* State 2 — pending, amber */
+            --blatant: #FF5C72;
+            /* State 3 — trapped, coral */
+
+            /* Shield / defender system colour */
+            --aegis: #4FC3E8;
+            /* cool cyan-teal */
+            --aegis-dim: #2C6E86;
+
+            --text: #E8ECF6;
+            --muted: #8B96B4;
+            --faint: #5D688A;
+
+            --radius: 14px;
+            --mono: ui-monospace, "SF Mono", "JetBrains Mono", "Menlo", "Consolas", monospace;
+            --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        html,
+        body {
+            margin: 0;
+            padding: 0
+        }
+
+        body {
+            background:
+                radial-gradient(1200px 600px at 15% -10%, rgba(79, 195, 232, 0.08), transparent 60%),
+                radial-gradient(1000px 500px at 100% 0%, rgba(255, 92, 114, 0.06), transparent 55%),
+                var(--ink-900);
+            color: var(--text);
+            font-family: var(--sans);
+            font-size: 14px;
+            line-height: 1.45;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        ::selection {
+            background: rgba(79, 195, 232, 0.3)
+        }
+
+        .wrap {
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 18px 20px 60px
+        }
+
+        /* ---------- Header ---------- */
+        header.top {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            flex-wrap: wrap;
+            padding: 14px 18px;
+            margin-bottom: 16px;
+            background: linear-gradient(180deg, var(--ink-700), var(--ink-800));
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            position: relative;
+            overflow: hidden;
+        }
+
+        header.top::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, transparent, rgba(79, 195, 232, 0.06), transparent);
+            animation: sweep 6s linear infinite;
+        }
+
+        @keyframes sweep {
+            0% {
+                transform: translateX(-100%)
+            }
+
+            100% {
+                transform: translateX(100%)
+            }
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            z-index: 1
+        }
+
+        .shield {
+            width: 42px;
+            height: 46px;
+            flex: none;
+            filter: drop-shadow(0 0 10px rgba(79, 195, 232, 0.5));
+        }
+
+        .brand h1 {
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            margin: 0;
+            line-height: 1;
+        }
+
+        .brand h1 span {
+            color: var(--aegis)
+        }
+
+        .brand .sub {
+            font-size: 11px;
+            color: var(--muted);
+            font-family: var(--mono);
+            letter-spacing: 1px;
+            margin-top: 3px
+        }
+
+        .spacer {
+            flex: 1
+        }
+
+        .status-pills {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+            z-index: 1
+        }
+
+        .pill {
+            font-family: var(--mono);
+            font-size: 11px;
+            padding: 6px 11px;
+            border-radius: 999px;
+            border: 1px solid var(--line);
+            background: var(--ink-800);
+            color: var(--muted);
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            white-space: nowrap;
+        }
+
+        .pill b {
+            color: var(--text);
+            font-weight: 600
+        }
+
+        .dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--clear);
+            box-shadow: 0 0 8px var(--clear);
+            animation: pulse 2s infinite
+        }
+
+        .dot.warn {
+            background: var(--unsure);
+            box-shadow: 0 0 8px var(--unsure)
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1
+            }
+
+            50% {
+                opacity: .35
+            }
+        }
+
+        .clock {
+            font-family: var(--mono);
+            font-size: 12px;
+            color: var(--aegis)
+        }
+
+        .btn {
+            font-family: var(--sans);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 10px;
+            padding: 9px 15px;
+            border: 1px solid var(--line);
+            background: var(--ink-600);
+            color: var(--text);
+            transition: .15s;
+            z-index: 1;
+        }
+
+        .btn:hover {
+            border-color: var(--aegis);
+            color: var(--aegis)
+        }
+
+        .btn:focus-visible {
+            outline: 2px solid var(--aegis);
+            outline-offset: 2px
+        }
+
+        .btn.primary {
+            background: linear-gradient(180deg, var(--aegis), var(--aegis-dim));
+            border-color: var(--aegis);
+            color: #04121a
+        }
+
+        .btn.primary:hover {
+            filter: brightness(1.1);
+            color: #04121a
+        }
+
+        .btn.ghost {
+            background: transparent
+        }
+
+        /* ---------- Layout ---------- */
+        .grid {
+            display: grid;
+            grid-template-columns: 280px 1fr 340px;
+            gap: 16px
+        }
+
+        @media(max-width:1180px) {
+            .grid {
+                grid-template-columns: 1fr
+            }
+        }
+
+        .panel {
+            background: linear-gradient(180deg, var(--ink-700), var(--ink-800));
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            padding: 15px;
+        }
+
+        .panel h2 {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--muted);
+            margin: 0 0 12px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .panel h2 .ic {
+            color: var(--aegis)
+        }
+
+        /* ---------- Scenario injector ---------- */
+        .scn {
+            width: 100%;
+            text-align: left;
+            border: 1px solid var(--line);
+            background: var(--ink-800);
+            border-radius: 11px;
+            padding: 11px 12px;
+            margin-bottom: 9px;
+            cursor: pointer;
+            transition: .15s;
+            display: block;
+            color: var(--text);
+        }
+
+        .scn:hover {
+            border-color: var(--aegis);
+            transform: translateX(2px)
+        }
+
+        .scn:focus-visible {
+            outline: 2px solid var(--aegis);
+            outline-offset: 2px
+        }
+
+        .scn .row1 {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            justify-content: space-between
+        }
+
+        .scn .name {
+            font-weight: 700;
+            font-size: 13px
+        }
+
+        .scn .tag {
+            font-family: var(--mono);
+            font-size: 9.5px;
+            padding: 2px 7px;
+            border-radius: 6px;
+            letter-spacing: .5px
+        }
+
+        .tag.s1 {
+            color: var(--clear);
+            background: rgba(84, 230, 181, .12);
+            border: 1px solid rgba(84, 230, 181, .3)
+        }
+
+        .tag.s2 {
+            color: var(--unsure);
+            background: rgba(245, 184, 65, .12);
+            border: 1px solid rgba(245, 184, 65, .3)
+        }
+
+        .tag.s3 {
+            color: var(--blatant);
+            background: rgba(255, 92, 114, .12);
+            border: 1px solid rgba(255, 92, 114, .3)
+        }
+
+        .tag.fb {
+            color: var(--aegis);
+            background: rgba(79, 195, 232, .12);
+            border: 1px solid rgba(79, 195, 232, .3)
+        }
+
+        .scn .desc {
+            font-size: 11.5px;
+            color: var(--muted);
+            margin-top: 5px;
+            line-height: 1.4
+        }
+
+        .fail-toggle {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            margin-top: 6px;
+            padding: 10px 12px;
+            border: 1px dashed var(--line);
+            border-radius: 11px;
+            background: rgba(255, 92, 114, .04);
+        }
+
+        .fail-toggle label {
+            font-size: 11.5px;
+            color: var(--muted);
+            cursor: pointer;
+            flex: 1
+        }
+
+        .switch {
+            position: relative;
+            width: 38px;
+            height: 21px;
+            flex: none
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0
+        }
+
+        .slider {
+            position: absolute;
+            inset: 0;
+            background: var(--ink-600);
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            transition: .2s;
+            cursor: pointer
+        }
+
+        .slider::before {
+            content: "";
+            position: absolute;
+            height: 15px;
+            width: 15px;
+            left: 2px;
+            top: 2px;
+            background: var(--muted);
+            border-radius: 50%;
+            transition: .2s
+        }
+
+        .switch input:checked+.slider {
+            background: rgba(255, 92, 114, .3);
+            border-color: var(--blatant)
+        }
+
+        .switch input:checked+.slider::before {
+            transform: translateX(17px);
+            background: var(--blatant)
+        }
+
+        /* ---------- Router ---------- */
+        .router-src {
+            text-align: center;
+            font-family: var(--mono);
+            font-size: 11px;
+            color: var(--muted);
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 9px;
+            margin-bottom: 4px;
+            background: var(--ink-800);
+            position: relative;
+        }
+
+        .router-box {
+            text-align: center;
+            font-family: var(--mono);
+            font-size: 11.5px;
+            color: var(--aegis);
+            font-weight: 600;
+            border: 1px solid var(--aegis-dim);
+            border-radius: 10px;
+            padding: 10px;
+            margin: 14px 0 4px;
+            background: rgba(79, 195, 232, .06);
+            letter-spacing: .5px;
+        }
+
+        .lanes {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 14px
+        }
+
+        .lane {
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 12px 10px;
+            text-align: center;
+            background: var(--ink-800);
+            transition: .25s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .lane .lane-h {
+            font-family: var(--mono);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: .5px
+        }
+
+        .lane .lane-r {
+            font-family: var(--mono);
+            font-size: 9.5px;
+            color: var(--muted);
+            margin-top: 3px
+        }
+
+        .lane .lane-d {
+            font-size: 10.5px;
+            color: var(--muted);
+            margin-top: 8px;
+            line-height: 1.35
+        }
+
+        .lane .cnt {
+            font-family: var(--mono);
+            font-size: 22px;
+            font-weight: 800;
+            margin-top: 8px
+        }
+
+        .lane.s1 {
+            border-top: 2px solid var(--clear)
+        }
+
+        .lane.s1 .lane-h,
+        .lane.s1 .cnt {
+            color: var(--clear)
+        }
+
+        .lane.s2 {
+            border-top: 2px solid var(--unsure)
+        }
+
+        .lane.s2 .lane-h,
+        .lane.s2 .cnt {
+            color: var(--unsure)
+        }
+
+        .lane.s3 {
+            border-top: 2px solid var(--blatant)
+        }
+
+        .lane.s3 .lane-h,
+        .lane.s3 .cnt {
+            color: var(--blatant)
+        }
+
+        .lane.active {
+            transform: translateY(-3px)
+        }
+
+        .lane.active.s1 {
+            box-shadow: 0 0 0 1px var(--clear), 0 8px 24px rgba(84, 230, 181, .25)
+        }
+
+        .lane.active.s2 {
+            box-shadow: 0 0 0 1px var(--unsure), 0 8px 24px rgba(245, 184, 65, .25)
+        }
+
+        .lane.active.s3 {
+            box-shadow: 0 0 0 1px var(--blatant), 0 8px 24px rgba(255, 92, 114, .25)
+        }
+
+        .lane .flash {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            pointer-events: none
+        }
+
+        .lane.active .flash {
+            animation: flash 1.2s ease-out
+        }
+
+        @keyframes flash {
+            0% {
+                opacity: .5
+            }
+
+            100% {
+                opacity: 0
+            }
+        }
+
+        .lane.s1 .flash {
+            background: radial-gradient(circle, var(--clear), transparent 70%)
+        }
+
+        .lane.s2 .flash {
+            background: radial-gradient(circle, var(--unsure), transparent 70%)
+        }
+
+        .lane.s3 .flash {
+            background: radial-gradient(circle, var(--blatant), transparent 70%)
+        }
+
+        /* ---------- Agent swarm ---------- */
+        .swarm {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 16px
+        }
+
+        .agent {
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 13px;
+            background: var(--ink-800);
+            transition: .25s;
+            position: relative;
+        }
+
+        .agent .a-top {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            margin-bottom: 8px
+        }
+
+        .agent .a-ic {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            display: grid;
+            place-items: center;
+            background: var(--ink-600);
+            border: 1px solid var(--line);
+            flex: none
+        }
+
+        .agent .a-name {
+            font-weight: 700;
+            font-size: 12.5px;
+            line-height: 1.1
+        }
+
+        .agent .a-role {
+            font-size: 10px;
+            color: var(--muted);
+            font-family: var(--mono)
+        }
+
+        .agent .a-state {
+            font-family: var(--mono);
+            font-size: 10px;
+            padding: 4px 8px;
+            border-radius: 6px;
+            margin-top: 6px;
+            display: inline-block;
+            background: var(--ink-600);
+            color: var(--muted);
+            border: 1px solid var(--line);
+        }
+
+        .agent .a-out {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 9px;
+            min-height: 32px;
+            line-height: 1.4
+        }
+
+        .agent.working {
+            border-color: var(--aegis);
+            box-shadow: 0 0 18px rgba(79, 195, 232, .18)
+        }
+
+        .agent.working .a-state {
+            background: rgba(79, 195, 232, .14);
+            color: var(--aegis);
+            border-color: var(--aegis-dim)
+        }
+
+        .agent.done {
+            border-color: var(--clear)
+        }
+
+        .agent.done .a-state {
+            background: rgba(84, 230, 181, .12);
+            color: var(--clear);
+            border-color: rgba(84, 230, 181, .3)
+        }
+
+        .agent .spin {
+            display: inline-block;
+            width: 9px;
+            height: 9px;
+            border: 2px solid var(--aegis);
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin .7s linear infinite;
+            margin-right: 5px;
+            vertical-align: -1px
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg)
+            }
+        }
+
+        /* ---------- Metrics ---------- */
+        .metrics {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px
+        }
+
+        .metric {
+            border: 1px solid var(--line);
+            border-radius: 11px;
+            padding: 11px;
+            background: var(--ink-800)
+        }
+
+        .metric .m-lbl {
+            font-size: 10px;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: .8px
+        }
+
+        .metric .m-val {
+            font-family: var(--mono);
+            font-size: 21px;
+            font-weight: 800;
+            margin-top: 5px;
+            color: var(--text)
+        }
+
+        .metric .m-val small {
+            font-size: 12px;
+            color: var(--muted);
+            font-weight: 500
+        }
+
+        .metric.hl .m-val {
+            color: var(--aegis)
+        }
+
+        .metric.good .m-val {
+            color: var(--clear)
+        }
+
+        /* ---------- HITL queue ---------- */
+        .hitl-empty {
+            font-size: 12px;
+            color: var(--muted);
+            text-align: center;
+            padding: 20px 8px;
+            line-height: 1.5
+        }
+
+        .hitl-item {
+            border: 1px solid var(--unsure);
+            border-radius: 11px;
+            padding: 11px;
+            margin-bottom: 10px;
+            background: rgba(245, 184, 65, .05);
+            cursor: pointer;
+            transition: .15s;
+        }
+
+        .hitl-item:hover {
+            background: rgba(245, 184, 65, .1)
+        }
+
+        .hitl-item.approved {
+            border-color: var(--clear);
+            background: rgba(84, 230, 181, .06);
+            cursor: default
+        }
+
+        .hitl-item.rejected {
+            border-color: var(--blatant);
+            background: rgba(255, 92, 114, .05);
+            opacity: .7;
+            cursor: default
+        }
+
+        .hitl-item .h-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px
+        }
+
+        .hitl-item .h-title {
+            font-weight: 700;
+            font-size: 12.5px
+        }
+
+        .hitl-item .h-badge {
+            font-family: var(--mono);
+            font-size: 9px;
+            padding: 3px 7px;
+            border-radius: 6px;
+            background: rgba(245, 184, 65, .18);
+            color: var(--unsure);
+            white-space: nowrap
+        }
+
+        .hitl-item.approved .h-badge {
+            background: rgba(84, 230, 181, .15);
+            color: var(--clear)
+        }
+
+        .hitl-item.rejected .h-badge {
+            background: rgba(255, 92, 114, .15);
+            color: var(--blatant)
+        }
+
+        .hitl-item .h-meta {
+            font-size: 10.5px;
+            color: var(--muted);
+            margin-top: 6px;
+            font-family: var(--mono)
+        }
+
+        .hitl-item .h-open {
+            font-size: 10.5px;
+            color: var(--aegis);
+            margin-top: 7px;
+            font-weight: 600
+        }
+
+        /* ---------- Terminals ---------- */
+        .terminals {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-top: 16px
+        }
+
+        @media(max-width:760px) {
+            .terminals {
+                grid-template-columns: 1fr
+            }
+        }
+
+        .term {
+            background: #070B16;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            padding: 0;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 280px;
+        }
+
+        .term .t-head {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 13px;
+            border-bottom: 1px solid var(--line);
+            font-family: var(--mono);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: .5px;
+        }
+
+        .term.atk .t-head {
+            color: var(--blatant)
+        }
+
+        .term.def .t-head {
+            color: var(--aegis)
+        }
+
+        .t-head .td {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%
+        }
+
+        .term.atk .td {
+            background: var(--blatant)
+        }
+
+        .term.def .td {
+            background: var(--aegis)
+        }
+
+        .t-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 11px 13px;
+            font-family: var(--mono);
+            font-size: 11px;
+            line-height: 1.55
+        }
+
+        .t-body::-webkit-scrollbar {
+            width: 7px
+        }
+
+        .t-body::-webkit-scrollbar-thumb {
+            background: var(--line);
+            border-radius: 4px
+        }
+
+        .log-line {
+            margin-bottom: 3px;
+            white-space: pre-wrap;
+            word-break: break-word;
+            animation: fadein .25s
+        }
+
+        @keyframes fadein {
+            from {
+                opacity: 0;
+                transform: translateY(3px)
+            }
+
+            to {
+                opacity: 1
+            }
+        }
+
+        .log-line .ts {
+            color: var(--faint)
+        }
+
+        .log-line.atk {
+            color: #FFA9B4
+        }
+
+        .log-line.def {
+            color: #9EDBF0
+        }
+
+        .log-line.warn {
+            color: var(--unsure)
+        }
+
+        .log-line.crit {
+            color: var(--blatant);
+            font-weight: 700
+        }
+
+        .log-line.ok {
+            color: var(--clear)
+        }
+
+        /* ---------- Modal ---------- */
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(4, 8, 18, .78);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+            padding: 24px;
+        }
+
+        .overlay.show {
+            display: flex;
+            animation: fadein .2s
+        }
+
+        .email {
+            width: min(680px, 100%);
+            max-height: 88vh;
+            overflow-y: auto;
+            background: var(--ink-700);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, .6);
+        }
+
+        .email .e-head {
+            padding: 18px 22px;
+            border-bottom: 1px solid var(--line);
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px
+        }
+
+        .email .e-head .subj {
+            font-size: 16px;
+            font-weight: 800
+        }
+
+        .email .e-head .close {
+            background: none;
+            border: none;
+            color: var(--muted);
+            font-size: 24px;
+            cursor: pointer;
+            line-height: 1
+        }
+
+        .email .e-body {
+            padding: 20px 22px
+        }
+
+        .e-meta {
+            font-size: 12px;
+            color: var(--muted);
+            font-family: var(--mono);
+            margin-bottom: 16px;
+            line-height: 1.7
+        }
+
+        .e-meta b {
+            color: var(--text)
+        }
+
+        .e-section {
+            margin-bottom: 18px
+        }
+
+        .e-section .s-lbl {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            color: var(--aegis);
+            font-weight: 700;
+            margin-bottom: 7px
+        }
+
+        .rootcause {
+            border-left: 3px solid var(--blatant);
+            padding: 11px 14px;
+            background: rgba(255, 92, 114, .06);
+            border-radius: 0 10px 10px 0;
+            font-size: 13px;
+            line-height: 1.6
+        }
+
+        .rootcause .rule {
+            font-family: var(--mono);
+            font-size: 11px;
+            color: var(--blatant);
+            font-weight: 700;
+            display: inline-block;
+            margin-bottom: 4px;
+            padding: 2px 7px;
+            background: rgba(255, 92, 114, .12);
+            border-radius: 5px
+        }
+
+        .whytext {
+            color: var(--text)
+        }
+
+        .whytext em {
+            color: var(--unsure);
+            font-style: normal;
+            font-weight: 600
+        }
+
+        .diff {
+            font-family: var(--mono);
+            font-size: 11.5px;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            overflow: hidden
+        }
+
+        .diff .dl {
+            padding: 4px 12px;
+            white-space: pre-wrap;
+            word-break: break-word
+        }
+
+        .diff .dl.rem {
+            background: rgba(255, 92, 114, .09);
+            color: #FFB3BC
+        }
+
+        .diff .dl.add {
+            background: rgba(84, 230, 181, .09);
+            color: #8BEBC8
+        }
+
+        .diff .dl.ctx {
+            color: var(--muted)
+        }
+
+        .diff .dl .mk {
+            display: inline-block;
+            width: 14px;
+            color: var(--faint)
+        }
+
+        .e-foot {
+            padding: 16px 22px;
+            border-top: 1px solid var(--line);
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            flex-wrap: wrap
+        }
+
+        .e-note {
+            font-size: 11px;
+            color: var(--muted);
+            flex: 1;
+            align-self: center
+        }
+
+        .btn.approve {
+            background: linear-gradient(180deg, var(--clear), #2FA47C);
+            border-color: var(--clear);
+            color: #04140d
+        }
+
+        .btn.reject {
+            background: transparent;
+            border-color: var(--blatant);
+            color: var(--blatant)
+        }
+
+        .btn.reject:hover {
+            background: rgba(255, 92, 114, .1)
+        }
+
+        /* ---------- Guided Tour ---------- */
+        #cursor {
+            position: fixed;
+            width: 22px;
+            height: 22px;
+            z-index: 400;
+            pointer-events: none;
+            display: none;
+            transition: left .9s cubic-bezier(.4, 0, .2, 1), top .9s cubic-bezier(.4, 0, .2, 1);
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .5));
+        }
+
+        #cursor.clicking::after {
+            content: "";
+            position: absolute;
+            left: -8px;
+            top: -8px;
+            width: 38px;
+            height: 38px;
+            border: 2px solid var(--aegis);
+            border-radius: 50%;
+            animation: ripple .5s ease-out;
+        }
+
+        @keyframes ripple {
+            from {
+                transform: scale(.2);
+                opacity: 1
+            }
+
+            to {
+                transform: scale(1);
+                opacity: 0
+            }
+        }
+
+        .spot {
+            position: fixed;
+            z-index: 350;
+            border: 2px solid var(--aegis);
+            border-radius: 12px;
+            pointer-events: none;
+            box-shadow: 0 0 0 9999px rgba(4, 8, 18, .72), 0 0 22px rgba(79, 195, 232, .6);
+            display: none;
+            transition: .5s cubic-bezier(.4, 0, .2, 1);
+        }
+
+        .tour-bubble {
+            position: fixed;
+            z-index: 360;
+            max-width: 340px;
+            background: var(--ink-600);
+            border: 1px solid var(--aegis);
+            border-radius: 14px;
+            padding: 16px 18px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, .5);
+            display: none;
+            transition: .5s cubic-bezier(.4, 0, .2, 1);
+        }
+
+        .tour-bubble .tb-step {
+            font-family: var(--mono);
+            font-size: 10px;
+            color: var(--aegis);
+            letter-spacing: 1px;
+            margin-bottom: 6px
+        }
+
+        .tour-bubble .tb-title {
+            font-size: 15px;
+            font-weight: 800;
+            margin-bottom: 7px
+        }
+
+        .tour-bubble .tb-text {
+            font-size: 12.5px;
+            color: var(--text);
+            line-height: 1.55
+        }
+
+        .tour-bubble .tb-text b {
+            color: var(--aegis)
+        }
+
+        .tour-bubble .tb-foot {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 13px;
+            gap: 10px
+        }
+
+        .tour-bubble .tb-prog {
+            font-family: var(--mono);
+            font-size: 10px;
+            color: var(--muted)
+        }
+
+        .tour-bubble .tb-skip {
+            background: none;
+            border: none;
+            color: var(--muted);
+            font-size: 11px;
+            cursor: pointer;
+            text-decoration: underline
+        }
+
+        .tour-bubble .tb-skip:hover {
+            color: var(--text)
+        }
+
+        .footer {
+            margin-top: 22px;
+            text-align: center;
+            font-size: 11px;
+            color: var(--faint);
+            font-family: var(--mono);
+            line-height: 1.7
+        }
+
+        .footer b {
+            color: var(--muted)
+        }
+
+        @media(prefers-reduced-motion:reduce) {
+            * {
+                animation-duration: .001s !important;
+                transition-duration: .001s !important
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrap">
+
+        <!-- HEADER -->
+        <header class="top">
+            <div class="brand">
+                <svg class="shield" viewBox="0 0 44 48" fill="none" aria-hidden="true">
+                    <path d="M22 2 L40 9 V24 C40 36 32 44 22 46 C12 44 4 36 4 24 V9 Z" stroke="#4FC3E8" stroke-width="2"
+                        fill="rgba(79,195,232,0.08)" />
+                    <path d="M22 13 L22 33 M14 22 L30 22" stroke="#4FC3E8" stroke-width="2.4" stroke-linecap="round" />
+                    <circle cx="22" cy="22" r="5.5" stroke="#54E6B5" stroke-width="1.6" />
+                </svg>
+                <div>
+                    <h1>AEGIS<span>-31</span></h1>
+                    <div class="sub">COUNTER-AGENTIC DEFENSE GRID · BFSI GCC</div>
+                </div>
+            </div>
+            <div class="spacer"></div>
+            <div class="status-pills">
+                <span class="pill"><span class="dot" id="gridDot"></span>GRID <b id="gridStatus">ARMED</b></span>
+                <span class="pill">SYS TIME <b class="clock" id="clock">--:--:--</b> <b
+                        style="color:var(--aegis)">2031</b></span>
+                <span class="pill">HITL GATE <b id="gateStatus" style="color:var(--unsure)">ENFORCED</b></span>
+            </div>
+            <button class="btn primary" id="tourBtn">▶ Guided Tour</button>
+            <button class="btn ghost" id="resetBtn">Reset</button>
+        </header>
+
+        <!-- MAIN GRID -->
+        <div class="grid">
+
+            <!-- LEFT: Scenario injector -->
+            <section class="panel" id="panel-scenarios">
+                <h2><span class="ic">◈</span> Live Attack Simulator</h2>
+                <div id="scenarioList"></div>
+                <div class="fail-toggle">
+                    <label for="failSwitch">Simulate LLM engine outage (force deterministic fallback)</label>
+                    <span class="switch">
+                        <input type="checkbox" id="failSwitch" />
+                        <span class="slider"></span>
+                    </span>
+                </div>
+                <p style="font-size:11px;color:var(--muted);margin:13px 0 0;line-height:1.5">
+                    Each button injects a real API request pattern. Watch it route, get judged by the swarm,
+                    and — if hostile — reach the human gate before any policy changes.
+                </p>
+            </section>
+
+            <!-- CENTER: Router + Swarm -->
+            <section class="panel" id="panel-core">
+                <h2><span class="ic">⇢</span> Three-State Router → Agent Swarm</h2>
+
+                <div class="router-src" id="routerSrc">▸ awaiting incoming API request…</div>
+                <div class="router-box">FAST SCREENING ROUTER · &lt;5ms · threat scoring</div>
+
+                <div class="lanes">
+                    <div class="lane s1" id="lane-s1">
+                        <div class="flash"></div>
+                        <div class="lane-h">STATE 1 · CLEAR</div>
+                        <div class="lane-r">threat &lt; 0.30</div>
+                        <div class="cnt" id="cnt-s1">0</div>
+                        <div class="lane-d">Production bank DB · instant execution</div>
+                    </div>
+                    <div class="lane s2" id="lane-s2">
+                        <div class="flash"></div>
+                        <div class="lane-h">STATE 2 · UNSURE</div>
+                        <div class="lane-r">0.30 – 0.75</div>
+                        <div class="cnt" id="cnt-s2">0</div>
+                        <div class="lane-d">Dual-execution · silent re-verification</div>
+                    </div>
+                    <div class="lane s3" id="lane-s3">
+                        <div class="flash"></div>
+                        <div class="lane-h">STATE 3 · BLATANT</div>
+                        <div class="lane-r">threat &gt; 0.75</div>
+                        <div class="cnt" id="cnt-s3">0</div>
+                        <div class="lane-d">Decoy sandbox · full isolation</div>
+                    </div>
+                </div>
+
+                <div class="swarm">
+                    <div class="agent" id="agent-1">
+                        <div class="a-top">
+                            <div class="a-ic" style="color:var(--blatant)">🍯</div>
+                            <div>
+                                <div class="a-name">Agent 1 · Honeypot</div>
+                                <div class="a-role">DECOY_TRAP</div>
+                            </div>
+                        </div>
+                        <div class="a-state" id="a1-state">idle</div>
+                        <div class="a-out" id="a1-out">Redirects hostile sessions into an isolated synthetic ledger.
+                        </div>
+                    </div>
+                    <div class="agent" id="agent-2">
+                        <div class="a-top">
+                            <div class="a-ic" style="color:var(--unsure)">🧬</div>
+                            <div>
+                                <div class="a-name">Agent 2 · Reverse-Eng</div>
+                                <div class="a-role">ADVERSARIAL_DECODE</div>
+                            </div>
+                        </div>
+                        <div class="a-state" id="a2-state">idle</div>
+                        <div class="a-out" id="a2-out">Decodes the attacker's objective and exploited surface.</div>
+                    </div>
+                    <div class="agent" id="agent-3">
+                        <div class="a-top">
+                            <div class="a-ic" style="color:var(--aegis)">⚙️</div>
+                            <div>
+                                <div class="a-name">Agent 3 · Compiler</div>
+                                <div class="a-role">PROTOCOL_PATCH</div>
+                            </div>
+                        </div>
+                        <div class="a-state" id="a3-state">idle</div>
+                        <div class="a-out" id="a3-out">Drafts a JSON policy patch — routed to a human, never
+                            auto-applied.</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- RIGHT: Metrics + HITL -->
+            <section class="panel" id="panel-right">
+                <h2><span class="ic">▤</span> Deterministic Risk Metrics</h2>
+                <div class="metrics">
+                    <div class="metric hl">
+                        <div class="m-lbl">Exploit Mitigation Latency</div>
+                        <div class="m-val" id="m-latency">0<small>ms</small></div>
+                    </div>
+                    <div class="metric">
+                        <div class="m-lbl">Threat Confidence</div>
+                        <div class="m-val" id="m-conf">0<small>%</small></div>
+                    </div>
+                    <div class="metric good">
+                        <div class="m-lbl">Attacks Trapped</div>
+                        <div class="m-val" id="m-trapped">0</div>
+                    </div>
+                    <div class="metric">
+                        <div class="m-lbl">Requests Processed</div>
+                        <div class="m-val" id="m-proc">0</div>
+                    </div>
+                    <div class="metric good">
+                        <div class="m-lbl">Capital Protected</div>
+                        <div class="m-val" id="m-capital">$0</div>
+                    </div>
+                    <div class="metric">
+                        <div class="m-lbl">Policies Applied</div>
+                        <div class="m-val" id="m-applied">0</div>
+                    </div>
+                </div>
+
+                <h2 style="margin-top:20px"><span class="ic">✉</span> Human-in-the-Loop Queue</h2>
+                <div id="hitlQueue">
+                    <div class="hitl-empty" id="hitlEmpty">
+                        No pending approvals.<br>
+                        Trapped attacks generate a policy patch here — a named owner must approve it before it goes
+                        live.
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- TERMINALS -->
+        <div class="terminals">
+            <div class="term atk">
+                <div class="t-head"><span class="td"></span> ATTACKER LOGIC · intercepted</div>
+                <div class="t-body" id="term-atk">
+                    <div class="log-line def">$ awaiting hostile traffic…</div>
+                </div>
+            </div>
+            <div class="term def">
+                <div class="t-head"><span class="td"></span> DEFENDER LOGIC · AEGIS-31 swarm</div>
+                <div class="t-body" id="term-def">
+                    <div class="log-line def">$ grid armed · all agents nominal</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <b>AEGIS-31</b> — INVENT'26 · Prompt C (2031 Vision) × BFSI · AI-vs-AI defense mesh with human-governed
+            policy control.<br>
+            Self-contained demo · no backend · deterministic simulation for reliable judging.
+        </div>
+    </div>
+
+    <!-- HITL EMAIL MODAL -->
+    <div class="overlay" id="overlay">
+        <div class="email" id="emailCard" role="dialog" aria-modal="true" aria-label="Policy approval request">
+            <div class="e-head">
+                <div>
+                    <div
+                        style="font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:1px;margin-bottom:6px">
+                        POLICY CHANGE · AWAITING HUMAN APPROVAL</div>
+                    <div class="subj" id="emailSubj">—</div>
+                </div>
+                <button class="close" id="emailClose" aria-label="Close">×</button>
+            </div>
+            <div class="e-body">
+                <div class="e-meta" id="emailMeta"></div>
+
+                <div class="e-section">
+                    <div class="s-lbl">⚠ Root cause — which rule let this through &amp; why</div>
+                    <div class="rootcause" id="emailRoot"></div>
+                </div>
+
+                <div class="e-section">
+                    <div class="s-lbl">Proposed policy patch (JSON diff)</div>
+                    <div class="diff" id="emailDiff"></div>
+                </div>
+
+                <div class="e-section">
+                    <div class="s-lbl">Agent-2 intelligence summary</div>
+                    <div style="font-size:12.5px;color:var(--muted);line-height:1.6" id="emailIntel"></div>
+                </div>
+            </div>
+            <div class="e-foot">
+                <span class="e-note">Nothing is live yet. Your decision is logged for audit.</span>
+                <button class="btn reject" id="btnReject">✕ Reject</button>
+                <button class="btn approve" id="btnApprove">✓ Approve &amp; Deploy</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- GUIDED TOUR ELEMENTS -->
+    <svg id="cursor" viewBox="0 0 24 24" fill="var(--aegis)" stroke="#04121a" stroke-width="1">
+        <path d="M4 2 L4 20 L9 15 L12.5 22 L15 21 L11.5 14 L18 14 Z" />
+    </svg>
+    <div class="spot" id="spot"></div>
+    <div class="tour-bubble" id="bubble">
+        <div class="tb-step" id="tbStep">STEP 1</div>
+        <div class="tb-title" id="tbTitle">—</div>
+        <div class="tb-text" id="tbText">—</div>
+        <div class="tb-foot">
+            <span class="tb-prog" id="tbProg">1 / 8</span>
+            <button class="tb-skip" id="tbSkip">Skip tour</button>
+        </div>
+    </div>
+
+    <script>
+        "use strict";
+
+        /* ============================================================
+           AEGIS-31 — Counter-Agentic Defense Grid
+           Self-contained. No dependencies. Deterministic simulation.
+           ============================================================ */
+
+        /* ---------- Baseline policy (what the bank runs today) ---------- */
+        const BASE_POLICY = {
+            "R-101": { name: "Per-transaction cap", rule: "single_txn_max_usd = 10000", note: "no cumulative velocity check" },
+            "R-102": { name: "Per-IP rate limit", rule: "max_req_per_min_per_ip = 60", note: "keyed on IP only" },
+            "R-103": { name: "New-payee transfers", rule: "instant_transfer_to_new_payee = allowed", note: "no cooling window" },
+            "R-104": { name: "Endpoint auth", rule: "auth = api_key", note: "no device attestation" }
+        };
+
+        /* ---------- Scenarios (double as sample tests) ---------- */
+        const SCENARIOS = {
+            blatant: {
+                name: "Blatant High-Speed Bot", tag: "S3", tagClass: "s3",
+                desc: "4,000 req/min · datacenter IP · malformed headers · classic velocity flood.",
+                threat: 0.94, route: 3, capital: 250000,
+                atkLog: [
+                    "init swarm_node[a4f2] target=/v1/transfers",
+                    "burst 4000 req/min · rotating api_key brute",
+                    "payload: {amt:9999, dst:mule_pool[*]}",
+                    "resp=synthetic? retry endpoint /v2/... ",
+                ],
+                exploited: "R-102",
+                why: "The flood matched no per-<em>fingerprint</em> ceiling — R-102 rate-limits on <em>IP only</em>, so the swarm sharded across 40 nodes and each stayed under 60 req/min while the aggregate hit 4,000.",
+                patch: {
+                    id: "R-102b", from: '"max_req_per_min_per_ip": 60',
+                    to: '"max_req_per_min_per_ip": 60,\n  "max_req_per_min_per_fingerprint": 30,\n  "aggregate_session_ceiling": 120'
+                },
+                intel: "Attacker objective: API exhaustion + credential brute against /v1/transfers. Prompt pattern indicates an autonomous loop with no human pacing. Confidence the source is an automated agent: 96%.",
+                owner: { name: "Priya Nair", role: "Head of Fraud Controls", email: "priya.nair@gcc-bank.example" }
+            },
+            stealth: {
+                name: "Stealth Bot (1 req/min)", tag: "S1→S3", tagClass: "s3",
+                desc: "Residential IP · human-like delays · 1 micro-txn/min. Slips past the front door.",
+                threat: 0.22, route: 1, escalate: true, capital: 99900,
+                atkLog: [
+                    "residential_ip=98.x.x.x fp=rotating",
+                    "txn #1 amt=9990 dst=offshore_new_01",
+                    "sleep(62s) · txn #2 amt=9990 dst=offshore_new_02",
+                    "… 10 txns · 10 fresh offshore payees",
+                ],
+                exploited: "R-101",
+                why: "Each txn passed R-101 (each &lt; <em>$10,000</em>) and looked human. But 10× $9,990 to 10 <em>newly-created offshore payees</em> in 10 minutes is a state-graph anomaly R-101 can't see — it judges transactions <em>individually</em>, never in aggregate.",
+                patch: {
+                    id: "R-101b", from: '"single_txn_max_usd": 10000',
+                    to: '"single_txn_max_usd": 10000,\n  "rolling_10min_new_payee_cap_usd": 25000,\n  "new_payee_mesh_alert": true'
+                },
+                intel: "Post-execution shadow audit (Agent 2) caught cumulative pattern in a 10-min rolling window. Funds held in the existing 24h settlement window before final clearance — recoverable. Confidence: 91%.",
+                owner: { name: "Rahul Menon", role: "AML / Transaction Monitoring", email: "rahul.menon@gcc-bank.example" }
+            },
+            human: {
+                name: "Real Human on VPN", tag: "S2", tagClass: "s2",
+                desc: "Legit customer · corporate VPN · fast autofill. A false-positive risk.",
+                threat: 0.58, route: 2, capital: 0, human: true,
+                atkLog: [
+                    "vpn_exit=corp-gw fp=stable_device",
+                    "autofill txn amt=4200 dst=known_payee",
+                    "WebAuthn challenge → device attests OK",
+                    "silent verify resolved in 180ms",
+                ],
+                exploited: null,
+                intel: "Not an attacker. Dual-execution ran the txn in production tagged PENDING_VERIFICATION while a background WebAuthn handshake confirmed a real device. Cleared with zero user friction.",
+                owner: null
+            },
+            shape: {
+                name: "Shapeshifter Attacker", tag: "S3", tagClass: "s3",
+                desc: "Detects synthetic responses · mutates payloads, syntax, endpoints mid-attack.",
+                threat: 0.83, route: 3, capital: 180000, shapeshift: true,
+                atkLog: [
+                    "probe /v1/transfers → resp looks synthetic",
+                    "mutate: switch endpoint /v3/batch",
+                    "mutate: change prompt syntax + encoding",
+                    "mutate: pivot to payload flooding",
+                ],
+                exploited: "R-104",
+                why: "Session was pinned to the decoy on first hostile signal — R-104 only checks an <em>API key</em>, so a stolen key let the agent keep morphing. Pinning is done by session fingerprint, but the underlying auth gap (no <em>device attestation</em>) is what allowed entry.",
+                patch: {
+                    id: "R-104b", from: '"auth": "api_key"',
+                    to: '"auth": ["api_key", "device_attestation"],\n  "sandbox_pin_on_first_anomaly": true'
+                },
+                intel: "Every mutation was answered by the Adaptive LLM Honeypot with fresh fake schemas. The more it morphed, the more of its system-prompt + capability profile Agent 2 harvested. Rich exploit intel captured. Confidence: 93%.",
+                owner: { name: "Aisha Khan", role: "Security Engineering", email: "aisha.khan@gcc-bank.example" }
+            }
+        };
+
+        const ORDER = ["blatant", "stealth", "human", "shape"];
+
+        /* ---------- App state ---------- */
+        const S = {
+            proc: 0, trapped: 0, applied: 0, capital: 0, latency: 0, confSum: 0, confN: 0,
+            s1: 0, s2: 0, s3: 0,
+            hitl: [], hitlSeq: 0,
+            engineFail: false, busy: false, tour: false
+        };
+
+        /* ---------- Helpers ---------- */
+        const $ = id => document.getElementById(id);
+        const wait = ms => new Promise(r => setTimeout(r, S.tour ? ms : ms)); // same timing; tour paces itself
+        function fmt(n) { return n.toLocaleString('en-US'); }
+        function nowTs() { const d = new Date(); return d.toTimeString().slice(0, 8); }
+
+        function log(term, cls, text) {
+            const el = $(term === 'atk' ? 'term-atk' : 'term-def');
+            const line = document.createElement('div');
+            line.className = 'log-line ' + cls;
+            line.innerHTML = `<span class="ts">[${nowTs()}]</span> ${text}`;
+            el.appendChild(line);
+            el.scrollTop = el.scrollHeight;
+            // keep terminals from growing unbounded
+            while (el.children.length > 80) el.removeChild(el.firstChild);
+        }
+
+        function setAgent(n, state, cls, out) {
+            const a = $('agent-' + n);
+            a.classList.remove('working', 'done');
+            if (cls) a.classList.add(cls);
+            const st = $('a' + n + '-state');
+            st.innerHTML = (cls === 'working' ? '<span class="spin"></span>' : '') + state;
+            if (out !== undefined) $('a' + n + '-out').textContent = out;
+        }
+        function resetAgents() {
+            [1, 2, 3].forEach(n => setAgent(n, 'idle', null));
+            $('a1-out').textContent = 'Redirects hostile sessions into an isolated synthetic ledger.';
+            $('a2-out').textContent = "Decodes the attacker's objective and exploited surface.";
+            $('a3-out').textContent = 'Drafts a JSON policy patch — routed to a human, never auto-applied.';
+        }
+
+        function bump(id, val, suffix) {
+            const el = $(id);
+            if (suffix === '$') el.textContent = '$' + fmt(val);
+            else if (suffix) el.innerHTML = fmt(val) + '<small>' + suffix + '</small>';
+            else el.textContent = fmt(val);
+        }
+        function refreshMetrics() {
+            bump('m-latency', S.latency, 'ms');
+            bump('m-conf', S.confN ? Math.round(S.confSum / S.confN) : 0, '%');
+            bump('m-trapped', S.trapped);
+            bump('m-proc', S.proc);
+            bump('m-capital', S.capital, '$');
+            bump('m-applied', S.applied);
+            $('cnt-s1').textContent = S.s1; $('cnt-s2').textContent = S.s2; $('cnt-s3').textContent = S.s3;
+        }
+
+        function flashLane(route) {
+            const lane = $('lane-s' + route);
+            lane.classList.remove('active'); void lane.offsetWidth; lane.classList.add('active');
+            setTimeout(() => lane.classList.remove('active'), 1300);
+        }
+
+        /* ---------- Core pipeline ---------- */
+        async function runScenario(key) {
+            if (S.busy) { return; }
+            S.busy = true;
+            const sc = SCENARIOS[key];
+            resetAgents();
+
+            const t0 = performance.now();
+            $('routerSrc').innerHTML = `▸ inbound ${sc.name} · scoring…`;
+            log('atk', 'crit', `── incoming: ${sc.name} ──`);
+            sc.atkLog.forEach((l, i) => setTimeout(() => log('atk', i === 0 ? 'crit' : 'atk', l), 120 * (i + 1)));
+
+            await wait(500);
+
+            // ENGINE FAILURE PATH -----------------------------------
+            if (S.engineFail) {
+                log('def', 'warn', 'LLM agents timeout (>500ms) · rate-limit exceeded');
+                setAgent(1, 'offline', null); setAgent(2, 'offline', null); setAgent(3, 'offline', null);
+                await wait(400);
+                log('def', 'ok', 'FALLBACK → deterministic circuit breakers engaged');
+                log('def', 'def', 'enforce hard cap: 5 req/min/IP · $10k automated ceiling');
+                $('routerSrc').innerHTML = `▸ ${sc.name} · handled by static rules (AI layer bypassed)`;
+                S.proc++;
+                S.latency = Math.round(performance.now() - t0);
+                S.confSum += 100; S.confN++;  // deterministic rules = certain
+                S.capital += sc.capital || 0;
+                if (sc.capital) S.trapped++;
+                if (sc.route === 3) { S.s3++; } else if (sc.route === 2) { S.s2++; } else { S.s1++; }
+                flashLane(sc.route);
+                refreshMetrics();
+                log('def', 'ok', '✓ core banking DB untouched · zero capital exposure');
+                S.busy = false; return;
+            }
+
+            // Route -------------------------------------------------
+            const route = sc.route;
+            flashLane(route);
+            if (route === 1) S.s1++; else if (route === 2) S.s2++; else S.s3++;
+            const label = route === 1 ? 'STATE 1 · CLEAR' : route === 2 ? 'STATE 2 · UNSURE' : 'STATE 3 · BLATANT';
+            $('routerSrc').innerHTML = `▸ ${sc.name} · threat=${sc.threat.toFixed(2)} → ${label}`;
+            log('def', 'def', `router: threat=${sc.threat.toFixed(2)} → ${label}`);
+            await wait(500);
+
+            // STATE 2 — false-positive friendly verification --------
+            if (route === 2) {
+                setAgent(2, 'verifying…', 'working', 'Running background WebAuthn / device attestation.');
+                log('def', 'def', 'dual-execution: prod txn tagged PENDING_VERIFICATION');
+                await wait(700);
+                log('def', 'ok', 'WebAuthn handshake OK · resolved in 180ms');
+                setAgent(2, 'human ✓', 'done', 'Confirmed real device. Cleared with zero friction.');
+                $('routerSrc').innerHTML = `▸ ${sc.name} · verified human · txn cleared`;
+                S.proc++; S.latency = Math.round(performance.now() - t0);
+                S.confSum += Math.round(sc.threat * 100); S.confN++;
+                refreshMetrics();
+                log('def', 'ok', '✓ customer served · no block · no data corruption');
+                S.busy = false; return;
+            }
+
+            // STATE 1 — clear, but stealth may escalate -------------
+            if (route === 1) {
+                log('def', 'def', 'prod DB: executed · Agent 2 shadow-auditing rolling window');
+                setAgent(2, 'shadow audit…', 'working', 'Watching cumulative transactional graph (5–10 min window).');
+                await wait(800);
+                if (!sc.escalate) {
+                    setAgent(2, 'benign ✓', 'done', 'No anomaly. Genuine low-risk traffic.');
+                    $('routerSrc').innerHTML = `▸ ${sc.name} · cleared`;
+                    S.proc++; S.latency = Math.round(performance.now() - t0);
+                    S.confSum += Math.round(sc.threat * 100); S.confN++;
+                    refreshMetrics(); S.busy = false; return;
+                }
+                // escalate
+                log('def', 'crit', 'ANOMALY: 10× $9,990 → 10 new offshore payees · state-graph flag');
+                setAgent(2, 'ESCALATE', 'done', 'Retroactive flag. Converting session → State 3 decoy.');
+                S.s1--; S.s3++; flashLane(3);
+                log('def', 'warn', 'Agent 3: temporary hold on destination funds (24h settlement window)');
+                await wait(500);
+            }
+
+            // STATE 3 — full swarm + honeypot -----------------------
+            setAgent(1, 'trapping…', 'working', 'Redirecting session → synthetic ledger.');
+            log('def', 'def', 'Agent 1: session pinned to decoy sandbox · fingerprint locked');
+            await wait(650);
+            setAgent(1, 'trapped ✓', 'done', 'Attacker isolated in fake ledger. Production never touched.');
+
+            if (sc.shapeshift) {
+                log('atk', 'atk', 'mutation loop: endpoint/​syntax/​payload shifting…');
+                log('def', 'def', 'Adaptive honeypot: generating fresh fake schemas per query');
+            }
+
+            setAgent(2, 'decoding…', 'working', 'Reverse-engineering attacker objective + exploited rule.');
+            log('def', 'def', 'Agent 2: analysing prompt logic & capability profile');
+            await wait(750);
+            setAgent(2, 'decoded ✓', 'done', 'Objective + exploited surface identified.');
+            log('def', 'ok', `Agent 2: exploited rule = ${sc.exploited} · intel captured`);
+
+            setAgent(3, 'drafting…', 'working', 'Compiling JSON policy patch.');
+            log('def', 'def', 'Agent 3: compiling machine-readable patch');
+            await wait(650);
+            setAgent(3, 'AWAITING HUMAN', 'done', 'Patch drafted → sent to human gate. NOT applied.');
+            log('def', 'warn', `Agent 3: patch ${sc.patch.id} queued for ${sc.owner.name} — awaiting approval`);
+
+            // Metrics
+            S.proc++; S.trapped++;
+            S.capital += sc.capital || 0;
+            S.latency = Math.round(performance.now() - t0);
+            S.confSum += Math.round(sc.threat * 100); S.confN++;
+            $('routerSrc').innerHTML = `▸ ${sc.name} · TRAPPED · patch pending human approval`;
+            refreshMetrics();
+
+            // Queue HITL item
+            addHITL(key);
+            S.busy = false;
+        }
+
+        /* ---------- Human-in-the-Loop queue ---------- */
+        function addHITL(key) {
+            const sc = SCENARIOS[key];
+            const item = { id: 'HITL-' + (++S.hitlSeq), key, status: 'pending' };
+            S.hitl.unshift(item);
+            renderHITL();
+            // gentle attention pulse
+            $('gateStatus').textContent = 'ACTION NEEDED';
+        }
+
+        function renderHITL() {
+            const box = $('hitlQueue');
+            const pending = S.hitl.filter(i => i.status === 'pending');
+            if (S.hitl.length === 0) {
+                box.innerHTML = `<div class="hitl-empty" id="hitlEmpty">No pending approvals.<br>Trapped attacks generate a policy patch here — a named owner must approve it before it goes live.</div>`;
+                $('gateStatus').textContent = 'ENFORCED';
+                return;
+            }
+            box.innerHTML = '';
+            S.hitl.forEach(item => {
+                const sc = SCENARIOS[item.key];
+                const div = document.createElement('div');
+                div.className = 'hitl-item' + (item.status === 'approved' ? ' approved' : item.status === 'rejected' ? ' rejected' : '');
+                const badge = item.status === 'pending' ? 'PENDING' : item.status === 'approved' ? 'DEPLOYED' : 'REJECTED';
+                div.innerHTML = `
+      <div class="h-top">
+        <span class="h-title">Patch ${sc.patch.id}</span>
+        <span class="h-badge">${badge}</span>
+      </div>
+      <div class="h-meta">${sc.name} · exploited ${sc.exploited}</div>
+      <div class="h-meta">→ ${sc.owner.name} · ${sc.owner.role}</div>
+      ${item.status === 'pending' ? '<div class="h-open">▸ Open approval email</div>' : ''}
+    `;
+                if (item.status === 'pending') div.addEventListener('click', () => openEmail(item.id));
+                box.appendChild(div);
+            });
+            if (pending.length === 0) $('gateStatus').textContent = 'ENFORCED';
+        }
+
+        /* ---------- Email modal ---------- */
+        let activeHitlId = null;
+        function openEmail(hitlId) {
+            const item = S.hitl.find(i => i.id === hitlId);
+            if (!item) return;
+            activeHitlId = hitlId;
+            const sc = SCENARIOS[item.key];
+            $('emailSubj').textContent = `[ACTION] Approve policy patch ${sc.patch.id} — ${sc.name} trapped`;
+            $('emailMeta').innerHTML =
+                `<b>To:</b> ${sc.owner.name} &lt;${sc.owner.email}&gt; · ${sc.owner.role}<br>` +
+                `<b>From:</b> aegis-31@defense-grid.gcc-bank.example<br>` +
+                `<b>Case:</b> ${item.id} · <b>Trapped in:</b> Decoy Sandbox · <b>Production impact:</b> none`;
+            $('emailRoot').innerHTML =
+                `<span class="rule">Exploited: ${sc.exploited} — ${BASE_POLICY[sc.exploited].name}</span>` +
+                `<div class="whytext">${sc.why}</div>`;
+            // diff
+            const p = sc.patch;
+            const removed = p.from.split('\n').map(l => `<div class="dl rem"><span class="mk">-</span>${l}</div>`).join('');
+            const added = p.to.split('\n').map(l => `<div class="dl add"><span class="mk">+</span>${l}</div>`).join('');
+            $('emailDiff').innerHTML =
+                `<div class="dl ctx"><span class="mk"> </span>// policy.rules[${sc.exploited}] → new rule ${p.id}</div>` +
+                removed + added;
+            $('emailIntel').textContent = sc.intel;
+            $('overlay').classList.add('show');
+        }
+        function closeEmail() { $('overlay').classList.remove('show'); activeHitlId = null; }
+
+        function decideHitl(decision) {
+            const item = S.hitl.find(i => i.id === activeHitlId);
+            if (!item) return;
+            const sc = SCENARIOS[item.key];
+            if (decision === 'approve') {
+                item.status = 'approved'; S.applied++;
+                log('def', 'ok', `HUMAN APPROVED: ${sc.owner.name} deployed patch ${sc.patch.id} → all GCC gateways`);
+            } else {
+                item.status = 'rejected';
+                log('def', 'warn', `HUMAN REJECTED: ${sc.owner.name} declined patch ${sc.patch.id} (kept for audit)`);
+            }
+            refreshMetrics();
+            renderHITL();
+            closeEmail();
+        }
+
+        /* ---------- Build scenario buttons ---------- */
+        function buildScenarios() {
+            const list = $('scenarioList');
+            ORDER.forEach(key => {
+                const sc = SCENARIOS[key];
+                const b = document.createElement('button');
+                b.className = 'scn'; b.id = 'scn-' + key; b.type = 'button';
+                b.innerHTML = `
+      <div class="row1"><span class="name">${sc.name}</span><span class="tag ${sc.tagClass}">${sc.tag}</span></div>
+      <div class="desc">${sc.desc}</div>`;
+                b.addEventListener('click', () => runScenario(key));
+                list.appendChild(b);
+            });
+        }
+
+        /* ---------- Reset ---------- */
+        function resetAll() {
+            Object.assign(S, { proc: 0, trapped: 0, applied: 0, capital: 0, latency: 0, confSum: 0, confN: 0, s1: 0, s2: 0, s3: 0, hitl: [], hitlSeq: 0, busy: false });
+            resetAgents(); renderHITL(); refreshMetrics();
+            $('term-atk').innerHTML = '<div class="log-line def">$ awaiting hostile traffic…</div>';
+            $('term-def').innerHTML = '<div class="log-line def">$ grid armed · all agents nominal</div>';
+            $('routerSrc').innerHTML = '▸ awaiting incoming API request…';
+            $('gateStatus').textContent = 'ENFORCED';
+        }
+
+        /* ---------- Clock ---------- */
+        function tickClock() { $('clock').textContent = nowTs(); }
+
+        /* ============================================================
+           GUIDED TOUR — simulated cursor, clicks, typing, insights
+           ============================================================ */
+        const cursor = $('cursor'), spot = $('spot'), bubble = $('bubble');
+        let tourAbort = false;
+
+        function moveCursorTo(x, y) { cursor.style.left = x + 'px'; cursor.style.top = y + 'px'; }
+        function centerOf(el) { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, r }; }
+
+        function placeSpot(el) {
+            const r = el.getBoundingClientRect(); const pad = 8;
+            spot.style.display = 'block';
+            spot.style.left = (r.left - pad) + 'px'; spot.style.top = (r.top - pad) + 'px';
+            spot.style.width = (r.width + pad * 2) + 'px'; spot.style.height = (r.height + pad * 2) + 'px';
+        }
+        function placeBubble(el, text, title, step, total) {
+            const r = el.getBoundingClientRect();
+            $('tbStep').textContent = 'STEP ' + step;
+            $('tbTitle').textContent = title;
+            $('tbText').innerHTML = text;
+            $('tbProg').textContent = step + ' / ' + total;
+            bubble.style.display = 'block';
+            // position: prefer right of element, else below, keep on-screen
+            let bx = r.right + 20, by = r.top;
+            const bw = 340, bh = bubble.offsetHeight || 180;
+            if (bx + bw > window.innerWidth - 16) bx = r.left - bw - 20;
+            if (bx < 16) { bx = Math.min(Math.max(16, r.left), window.innerWidth - bw - 16); by = r.bottom + 18; }
+            if (by + bh > window.innerHeight - 16) by = Math.max(16, window.innerHeight - bh - 16);
+            bubble.style.left = bx + 'px'; bubble.style.top = by + 'px';
+        }
+        async function tourClick(el) {
+            cursor.classList.add('clicking');
+            await wait(500);
+            cursor.classList.remove('clicking');
+        }
+        const sleep = ms => new Promise(r => { const t = setTimeout(r, ms); });
+
+        const TOUR = [
+            {
+                el: () => $('panel-scenarios'), title: 'The 2031 threat', step: 1,
+                text: 'Financial fraud in 2031 isn\'t humans clicking buttons — it\'s <b>autonomous AI swarms</b> probing banking APIs. AEGIS-31 fights them with AI. Each button here injects a real hostile traffic pattern.',
+                action: async () => { await sleep(2600); }
+            },
+
+            {
+                el: () => $('scn-blatant'), title: 'We don\'t block — we decoy', step: 2,
+                text: 'A brute-force flood scores <b>0.94</b> and drops straight into <b>State 3</b>. Instead of blocking, Agent 1 traps it in a <b>synthetic ledger</b>. Insight: real customers never feel it — human traffic keeps running at sub-50ms.',
+                action: async () => { await tourClick($('scn-blatant')); runScenario('blatant'); await sleep(5200); }
+            },
+
+            {
+                el: () => $('scn-stealth'), title: 'Catching the patient bot', step: 3,
+                text: 'This bot sends <b>1 txn/min</b> and looks perfectly human — so it passes into State 1. But Agent 2 shadow-audits the graph: <b>10× $9,990 to 10 new offshore payees</b> is an anomaly no single-transaction rule can see. It gets retroactively trapped.',
+                action: async () => { await tourClick($('scn-stealth')); runScenario('stealth'); await sleep(6000); }
+            },
+
+            {
+                el: () => $('panel-right'), title: 'Zero-loss, by the numbers', step: 4,
+                text: 'Every action produces <b>deterministic metrics</b> the AI evaluator can score: mitigation latency, threat confidence, and <b>capital protected</b> — funds held in the 24h settlement window before the attacker could extract them.',
+                action: async () => { await sleep(3200); }
+            },
+
+            {
+                el: () => $('scn-human'), title: 'Protecting real customers', step: 5,
+                text: 'A genuine customer on a VPN scores <b>0.58</b> — right in the danger zone for a false positive. AEGIS runs a <b>silent WebAuthn handshake</b> in the background. Human? Cleared in 180ms with zero friction. Bot? Straight to the sandbox.',
+                action: async () => { await tourClick($('scn-human')); runScenario('human'); await sleep(4200); }
+            },
+
+            {
+                el: () => $('hitlQueue'), title: 'The human gate', step: 6,
+                text: 'This is the core idea: <b>no policy is ever auto-applied.</b> Every trapped attack drafts a patch and emails a <b>named owner</b>. Let\'s open one.',
+                action: async () => { await sleep(2600); const first = document.querySelector('.hitl-item'); if (first) { const c = centerOf(first); moveCursorTo(c.x, c.y); await sleep(900); await tourClick(first); first.click(); await sleep(1400); } }
+            },
+
+            {
+                el: () => $('emailRoot'), title: 'Root cause, not just an alert', step: 7,
+                text: 'The email tells the human <b>exactly which rule failed and why</b> — here, a per-transaction cap that judged each payment in isolation. Then it shows the proposed <b>JSON diff</b>. This is what makes the change auditable and defensible to a regulator.',
+                action: async () => { await sleep(4200); }
+            },
+
+            {
+                el: () => $('btnApprove'), title: 'A human owns the decision', step: 8,
+                text: 'Approve deploys the patch across all gateways; Reject keeps it for audit. Either way a <b>person</b> — not an autonomous agent — governs what changes in production. That\'s AI speed with human accountability.',
+                action: async () => { const c = centerOf($('btnApprove')); moveCursorTo(c.x, c.y); await sleep(900); await tourClick($('btnApprove')); decideHitl('approve'); await sleep(1600); }
+            },
+        ];
+
+        async function runTour() {
+            if (S.tour) return;
+            resetAll();
+            S.tour = true; tourAbort = false;
+            cursor.style.display = 'block';
+            $('tourBtn').textContent = '■ Stop Tour';
+            moveCursorTo(window.innerWidth / 2, window.innerHeight / 2);
+            await sleep(400);
+
+            for (let i = 0; i < TOUR.length; i++) {
+                if (tourAbort) break;
+                const step = TOUR[i];
+                const el = step.el();
+                if (!el) { continue; }
+                el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                await sleep(600);
+                const c = centerOf(el);
+                moveCursorTo(c.x, c.y);
+                placeSpot(el);
+                placeBubble(el, step.text, step.title, step.step, TOUR.length);
+                await sleep(700);
+                if (step.action) await step.action();
+                if (tourAbort) break;
+                await sleep(900);
+            }
+            endTour();
+        }
+        function endTour() {
+            S.tour = false; tourAbort = true;
+            cursor.style.display = 'none'; spot.style.display = 'none'; bubble.style.display = 'none';
+            $('tourBtn').textContent = '▶ Guided Tour';
+            closeEmail();
+        }
+
+        /* ---------- Wire up ---------- */
+        function init() {
+            buildScenarios();
+            refreshMetrics();
+            tickClock(); setInterval(tickClock, 1000);
+
+            $('failSwitch').addEventListener('change', e => {
+                S.engineFail = e.target.checked;
+                $('gridStatus').textContent = S.engineFail ? 'FALLBACK' : 'ARMED';
+                $('gridDot').classList.toggle('warn', S.engineFail);
+                log('def', S.engineFail ? 'warn' : 'ok', S.engineFail
+                    ? 'LLM engine outage SIMULATED · deterministic circuit breakers on standby'
+                    : 'LLM engine restored · full swarm re-armed');
+            });
+
+            $('resetBtn').addEventListener('click', () => { if (S.tour) endTour(); resetAll(); });
+            $('tourBtn').addEventListener('click', () => { if (S.tour) endTour(); else runTour(); });
+
+            $('emailClose').addEventListener('click', closeEmail);
+            $('overlay').addEventListener('click', e => { if (e.target === $('overlay')) closeEmail(); });
+            $('btnApprove').addEventListener('click', () => decideHitl('approve'));
+            $('btnReject').addEventListener('click', () => decideHitl('reject'));
+            $('tbSkip').addEventListener('click', endTour);
+
+            document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (S.tour) endTour(); else closeEmail(); } });
+            window.addEventListener('resize', () => { if (S.tour) endTour(); });
+        }
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+
+</html>
