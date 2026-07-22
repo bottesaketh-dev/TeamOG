@@ -407,7 +407,7 @@ input:checked+.slider:before{transform:translateX(20px)}
 //  AEGIS-31 Dashboard — Vanilla JS
 // ═══════════════════════════════════════════════════════════════
 
-const API = 'http://localhost:8000';
+const API = window.location.origin;
 let ws = null;
 let llmOnline = true;
 let totalBlocked = 0, totalCapital = 0, latencies = [];
@@ -420,7 +420,8 @@ setInterval(() => {
 
 // ── WebSocket ────────────────────────────────────────────────
 function connectWS() {
-  ws = new WebSocket(`ws://localhost:8000/ws/logs`);
+  const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+  ws = new WebSocket(`${wsProtocol}//${window.location.host}/ws/logs`);
   ws.onmessage = e => {
     const entry = JSON.parse(e.data);
     appendLog(entry);
